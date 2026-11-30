@@ -130,6 +130,15 @@ describe('FarmForm', () => {
     expect(await queuedFarms()).toEqual([]);
   });
 
+  it('asks for the municipality with a placeholder that fits its narrow column', async () => {
+    await renderForm();
+
+    expect(screen.getByRole('combobox', { name: 'Municipio' })).toHaveAttribute(
+      'placeholder',
+      'Selecciona',
+    );
+  });
+
   it('saves the farm on the device as pending and confirms it', async () => {
     const user = userEvent.setup();
     await renderForm();
