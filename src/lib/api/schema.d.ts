@@ -2464,6 +2464,7 @@ export interface components {
             /** Format: date-time */
             occurred_at: string;
             readonly actor: components["schemas"]["AuditActor"] | null;
+            by_system: boolean;
             record_type: components["schemas"]["AuditRecordTypeEnum"];
             readonly record_type_label: string;
             record: components["schemas"]["AuditRecord"];

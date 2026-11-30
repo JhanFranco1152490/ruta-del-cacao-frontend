@@ -13,6 +13,7 @@ import {
 import { formatNumericDateTime } from '@/lib/format/dates';
 
 import type { AuditEntry } from '../api';
+import { actorName } from '../audit-actor';
 import { AuditChangeList } from './audit-change-list';
 
 // La bitácora en cuatro columnas, para caber sin desplazarse a 1280 px: cuándo y quién, el registro,
@@ -27,7 +28,7 @@ export function AuditTable({ entries }: { entries: readonly AuditEntry[] }) {
     >
       <TableHeader>
         <TableRow>
-          <TableHead>Fecha</TableHead>
+          <TableHead>Fecha y usuario</TableHead>
           <TableHead>Registro</TableHead>
           <TableHead>Acción</TableHead>
           <TableHead>Cambios</TableHead>
@@ -43,7 +44,7 @@ export function AuditTable({ entries }: { entries: readonly AuditEntry[] }) {
               <span
                 className={`block ${entry.actor ? 'md:text-muted-foreground' : 'text-muted-foreground italic'}`}
               >
-                {entry.actor?.full_name ?? 'Cuenta eliminada'}
+                {actorName(entry)}
               </span>
             </TableCell>
             <TableCell className="max-w-64 whitespace-normal max-md:order-3">

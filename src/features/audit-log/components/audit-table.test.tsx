@@ -114,6 +114,26 @@ describe('AuditTable', () => {
     expect(rowOf('Parcela actualizada')).toHaveTextContent('Cuenta eliminada');
   });
 
+  it('names the system, not a deleted account, for what no account did', () => {
+    render(
+      <AuditTable
+        entries={[buildAuditEntry({ actor: null, by_system: true })]}
+      />,
+    );
+
+    const row = rowOf('Cosecha corregida');
+    expect(row).toHaveTextContent('Sistema');
+    expect(row).not.toHaveTextContent('Cuenta eliminada');
+  });
+
+  it('says in its header that the first column also names the user', () => {
+    render(<AuditTable entries={[buildAuditEntry()]} />);
+
+    expect(
+      screen.getByRole('columnheader', { name: 'Fecha y usuario' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows only the action of an entry without fields', () => {
     render(<AuditTable entries={buildAuditEntries()} />);
 

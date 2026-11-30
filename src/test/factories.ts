@@ -1406,6 +1406,7 @@ export const buildAuditEntry = (
   id: 'ev-1',
   occurred_at: '2026-11-20T10:42:13-05:00',
   actor: { id: 'acc-2', full_name: 'Luis Ejemplo' },
+  by_system: false,
   record_type: 'harvest',
   record_type_label: 'Cosecha',
   record: {
