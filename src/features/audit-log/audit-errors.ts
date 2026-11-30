@@ -5,7 +5,13 @@ export const AUDIT_FAILED_MESSAGE = 'No fue posible cargar la bitácora.';
 const PERIOD_FIELDS = ['from', 'to'];
 // Lo que llega en un enlace guardado y ya no vale: una cuenta de otro productor, un tipo que no
 // existe. Se dice debajo de los filtros, donde se corrige.
-const FILTER_FIELDS = ['actor', 'record_type'];
+const FILTER_FIELDS = [
+  'actor',
+  'record_type',
+  'record_id',
+  'action_group',
+  'action',
+];
 
 export type AuditErrors = {
   period: string | null;

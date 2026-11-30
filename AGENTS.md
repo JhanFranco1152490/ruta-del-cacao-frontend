@@ -757,18 +757,32 @@ src/
   más reciente a la más antigua, con quién las hizo, cuándo, el registro y el valor anterior y el
   nuevo de cada campo. Pide `audit.view_audit_log`, que **no se delega**: solo lo tienen el rol
   Productor y la cuenta técnica (el editor de roles lo muestra en su área sin dejar concederlo), y no
-  es de campo (`isFieldPermission`): abarca todas las fincas. Es de solo lectura: ninguna fila abre ni
-  cambia nada.
+  es de campo (`isFieldPermission`): abarca todas las fincas. Es de solo lectura: nada cambia desde
+  ella y lo único que se abre es el historial de un registro.
   - **Sin copia en el dispositivo** (`queries.ts`): `GET /api/audit-log` se pide de nuevo cada vez que
     se entra, paginado de a 20; `GET /api/audit-log/options` (las cuentas del productor, también las
-    inactivas, y los tipos de registro) dura 5 minutos. Al cambiar de página o de filtro sigue a la
+    inactivas, los tipos de registro con sus acciones y las clases de acción) dura 5 minutos. Al cambiar de página o de filtro sigue a la
     vista lo anterior, salvo que sea de otro productor (la cuenta técnica).
-  - **Filtros en la URL** (`use-audit-filters.ts`): `?usuario=`, `?tipo=`, `?desde=`, `?hasta=`,
-    `?pagina=` y `?productor=` (cuenta técnica, que debe elegirlo antes de que se pida nada). Todo es
-    opcional: sin filtros, toda la bitácora. Cambiar un filtro vuelve a la página 1; cambiar el
-    productor quita el usuario; **Limpiar filtros** deja el productor. El periodo al revés se dice en
-    el campo y no se pregunta (`audit-request.ts`); un usuario o un tipo de un enlace viejo que el
-    servidor rechaza se dice en el vacío, con **Limpiar filtros** (`audit-errors.ts`).
+  - **Filtros en la URL** (`use-audit-filters.ts`): `?usuario=`, `?tipo=`, `?grupo=` o `?accion=`,
+    `?registro=`, `?desde=`, `?hasta=`, `?pagina=` y `?productor=` (cuenta técnica, que debe elegirlo
+    antes de que se pida nada). Todo es opcional: sin filtros, toda la bitácora. Cambiar un filtro
+    vuelve a la página 1; cambiar el tipo quita la acción exacta y el registro, que eran suyos;
+    cambiar el productor quita el usuario y el registro; **Limpiar filtros** deja el productor. El
+    periodo al revés se dice en el campo y no se pregunta (`audit-request.ts`); un filtro de un
+    enlace viejo que el servidor rechaza se dice en el vacío, con **Limpiar filtros**
+    (`audit-errors.ts`).
+  - **Acción** (`audit-action-choice.ts`) es una sola lista: las clases (**Registros nuevos**,
+    **Cambios**, **Eliminaciones y anulaciones**), que valen para cualquier tipo, y con un tipo
+    elegido también sus acciones exactas. Los **atajos de periodo** (**Hoy**, **Últimos 7 días**,
+    **Este mes**; `audit-period.ts`) escriben las dos fechas. El periodo es un solo botón
+    (`audit-period-filter.tsx`) que dice lo elegido y abre los atajos y las fechas, para que todos
+    los filtros quepan en una fila desde 1280 px.
+  - **Historial de un registro:** su nombre en la tabla es un botón que deja solo sus cambios
+    (`showRecord`: quita usuario, acción y periodo, y agrega un paso al historial del navegador, así
+    que «atrás» vuelve a lo que se miraba). Arriba, `AuditRecordHistory` lo dice y ofrece **Ver
+    todos los cambios**. El nombre sale de los cambios que llegan (`audit-record-name.ts`) y **nunca
+    va en la URL**, porque puede ser el de una persona; ahí solo viaja el id. Sin id (los cambios
+    antiguos de una cuenta ya eliminada) el nombre no es un botón.
   - **Cómo se escribe un cambio** (`audit-change-line.ts`, `audit-values.ts`): «Etiqueta: anterior →
     nuevo», el anterior en `<del>` tachado y tenue y el nuevo en `<ins>` firme; el lector de pantalla
     oye «antes …, ahora …». Si es alta o eliminación se decide **por campo** (sin valor antes: solo el

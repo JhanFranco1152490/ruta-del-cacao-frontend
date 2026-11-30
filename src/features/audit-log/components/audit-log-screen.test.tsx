@@ -5,6 +5,7 @@ import type { OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { queryKeys } from '@/lib/api/query-keys';
+import { shiftDays, todayInBogota } from '@/lib/format/dates';
 import { PERIOD_ERROR_MESSAGE } from '@/lib/period';
 import { PERMISSIONS } from '@/lib/permissions';
 import {
@@ -71,6 +72,8 @@ const query = (params: URLSearchParams) => Object.fromEntries(params);
 
 const recordTypeField = () =>
   screen.getByRole('combobox', { name: 'Tipo de registro' });
+
+const periodButton = () => screen.getByRole('button', { name: /^Periodo:/ });
 
 describe('AuditLogScreen', () => {
   it('opens on the whole log, newest first, with the filters of the producer', async () => {
@@ -182,7 +185,9 @@ describe('AuditLogScreen', () => {
     expect(
       await screen.findByRole('heading', { name: 'Revisa el periodo.' }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Desde')).toHaveAccessibleDescription(
+    expect(periodButton()).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.setup().click(periodButton());
+    expect(await screen.findByLabelText('Desde')).toHaveAccessibleDescription(
       PERIOD_ERROR_MESSAGE,
     );
     expect(logRequests).toEqual([]);
@@ -256,6 +261,142 @@ describe('AuditLogScreen', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Reintentar' }),
+    ).toBeInTheDocument();
+  });
+});
+
+const actionField = () => screen.getByRole('combobox', { name: 'Acción' });
+
+describe('AuditLogScreen by action, record and period', () => {
+  it('filters by a kind of action across every record', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    await screen.findByRole('option', {
+      name: 'Eliminaciones y anulaciones',
+    });
+    expect(
+      screen.queryByRole('option', { name: 'Cosecha eliminada' }),
+    ).toBeNull();
+
+    await user.selectOptions(actionField(), 'Eliminaciones y anulaciones');
+
+    await waitFor(() =>
+      expect(logRequests.at(-1)?.get('action_group')).toBe('removed'),
+    );
+    expect(logRequests.at(-1)?.has('action')).toBe(false);
+  });
+
+  it('filters by one action of the chosen type', async () => {
+    const user = userEvent.setup();
+    renderScreen({ searchParams: '?tipo=harvest&grupo=removed' });
+    await screen.findByRole('option', { name: 'Cosecha corregida' });
+    expect(actionField()).toHaveValue('group:removed');
+
+    await user.selectOptions(actionField(), 'Cosecha corregida');
+
+    await waitFor(() =>
+      expect(logRequests.at(-1)?.get('action')).toBe('updated'),
+    );
+    expect(logRequests.at(-1)?.has('action_group')).toBe(false);
+  });
+
+  it('asks the last seven days with a shortcut and marks it', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    await screen.findByText('7 cambios');
+    expect(periodButton()).toHaveAccessibleName('Periodo: Cualquier fecha');
+    expect(screen.queryByLabelText('Desde')).toBeNull();
+
+    await user.click(periodButton());
+    const week = await screen.findByRole('button', { name: 'Últimos 7 días' });
+    expect(week).toHaveAttribute('aria-pressed', 'false');
+    await user.click(week);
+
+    await waitFor(() =>
+      expect(logRequests.at(-1)?.get('from')).toBe(
+        shiftDays(todayInBogota(), -6),
+      ),
+    );
+    expect(logRequests.at(-1)?.get('to')).toBe(todayInBogota());
+    // Un atajo ya es el periodo completo: se cierra y el botón lo dice.
+    await waitFor(() => expect(screen.queryByLabelText('Desde')).toBeNull());
+    expect(periodButton()).toHaveAccessibleName('Periodo: Últimos 7 días');
+
+    await user.click(periodButton());
+    expect(
+      await screen.findByRole('button', { name: 'Últimos 7 días' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('Hasta')).toHaveValue(todayInBogota());
+  });
+
+  it('asks the dates written by hand without closing them', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    await screen.findByText('7 cambios');
+
+    await user.click(periodButton());
+    await user.type(await screen.findByLabelText('Desde'), '2026-11-01');
+
+    await waitFor(() =>
+      expect(logRequests.at(-1)?.get('from')).toBe('2026-11-01'),
+    );
+    expect(screen.getByLabelText('Desde')).toHaveValue('2026-11-01');
+  });
+
+  it('shows the history of the record whose name is pressed and goes back', async () => {
+    const user = userEvent.setup();
+    renderScreen({ searchParams: '?usuario=acc-2' });
+    const table = await screen.findByRole('table');
+    const [first] = within(table).getAllByRole('button', {
+      name: /Ver el historial de/,
+    });
+
+    await user.click(first);
+
+    await waitFor(() =>
+      expect(logRequests.at(-1)?.get('record_id')).toBe('h-1'),
+    );
+    expect(logRequests.at(-1)?.get('record_type')).toBe('harvest');
+    expect(logRequests.at(-1)?.has('actor')).toBe(false);
+    expect(
+      await screen.findByText(/Historial de un registro de Cosecha/),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: /Ver el historial de/ }),
+      ).toBeNull(),
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: 'Ver todos los cambios' }),
+    );
+
+    await waitFor(() =>
+      expect(logRequests.at(-1)?.has('record_id')).toBe(false),
+    );
+    expect(logRequests.at(-1)?.has('record_type')).toBe(false);
+  });
+
+  it('names the record of a shared history link', async () => {
+    renderScreen({ searchParams: '?tipo=harvest&registro=h-1' });
+
+    expect(
+      await screen.findByText('Cosecha del 14/11/2026 · P01', {
+        selector: 'strong',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the way out of a history with nothing to show', async () => {
+    server.use(auditLogHandler(buildPage([]), logRequests));
+    renderScreen({ searchParams: '?tipo=harvest&registro=h-1&grupo=removed' });
+
+    await screen.findByRole('heading', {
+      name: 'No hay registros para este filtro.',
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Ver todos los cambios' }),
     ).toBeInTheDocument();
   });
 });

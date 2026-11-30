@@ -1557,10 +1557,23 @@ export const buildAuditOptions = (
     { id: 'acc-3', full_name: 'Marta Ejemplo', is_active: false },
   ],
   record_types: [
-    { value: 'farm', label: 'Finca' },
-    { value: 'plot', label: 'Parcela' },
-    { value: 'harvest', label: 'Cosecha' },
-    { value: 'buyer', label: 'Comprador' },
+    { value: 'farm', label: 'Finca', actions: [] },
+    { value: 'plot', label: 'Parcela', actions: [] },
+    {
+      value: 'harvest',
+      label: 'Cosecha',
+      actions: [
+        { value: 'created', label: 'Cosecha registrada' },
+        { value: 'updated', label: 'Cosecha corregida' },
+        { value: 'deleted', label: 'Cosecha eliminada' },
+      ],
+    },
+    { value: 'buyer', label: 'Comprador', actions: [] },
+  ],
+  action_groups: [
+    { value: 'added', label: 'Registros nuevos' },
+    { value: 'changed', label: 'Cambios' },
+    { value: 'removed', label: 'Eliminaciones y anulaciones' },
   ],
   ...overrides,
 });

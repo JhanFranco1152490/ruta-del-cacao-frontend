@@ -4,9 +4,12 @@ import { useMissingPageReset } from '@/hooks/use-missing-page-reset';
 import { useSession } from '@/hooks/use-session';
 import { useProducerSummary } from '@/lib/api/producer-options';
 
+import type { AuditEntry } from './api';
+import { actionSelectGroups } from './audit-action-choice';
 import { auditContent } from './audit-content';
 import { type AuditErrors, auditErrors } from './audit-errors';
 import { actorOptions } from './audit-filter-options';
+import { recordHistory } from './audit-record-name';
 import { auditQuery, validateAuditFilters } from './audit-request';
 import { useAuditLog, useAuditOptions } from './queries';
 import { useAuditFilters } from './use-audit-filters';
@@ -34,6 +37,13 @@ export function useAuditLogScreen() {
     filters.setPage,
   );
   const refused = log.error ? auditErrors(log.error) : NO_ERRORS;
+  const { recordId, recordType } = filters.values;
+  // Dentro del historial de un registro no hay otro que abrir.
+  const showRecord = recordId
+    ? undefined
+    : ({ record, record_type }: AuditEntry) => {
+        if (record.id) void filters.showRecord(record_type, record.id);
+      };
 
   return {
     filters,
@@ -43,6 +53,14 @@ export function useAuditLogScreen() {
     ),
     actorOptions: actorOptions(options.data?.actors ?? []),
     recordTypes: options.data?.record_types ?? [],
+    actionGroups: actionSelectGroups(options.data, recordType),
+    recordHistory: recordHistory(
+      recordId,
+      recordType,
+      options.data,
+      log.data?.results ?? [],
+    ),
+    showRecord,
     periodError: invalid?.period ?? refused.period,
     filterError: refused.filter,
     notice: refused.notice,

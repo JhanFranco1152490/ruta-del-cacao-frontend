@@ -25,5 +25,6 @@ export type AuditOptions = Schemas['AuditOptions'];
 export type AuditOptionActor = Schemas['AuditOptionActor'];
 export type AuditRecordTypeOption = Schemas['AuditRecordTypeOption'];
 export type AuditRecordType = Schemas['AuditRecordTypeEnum'];
+export type AuditActionGroup = Schemas['AuditActionGroupEnum'];
 export type AuditValueKind = Schemas['AuditValueKindEnum'];
 export type AuditHiddenReason = Schemas['AuditHiddenReasonEnum'];

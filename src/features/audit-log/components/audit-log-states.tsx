@@ -75,7 +75,7 @@ export function AuditLogStates({
       return (
         <EmptyState
           action={clear}
-          description="Cambia el usuario, el tipo de registro o el periodo."
+          description="Cambia el usuario, el tipo de registro, la acción o el periodo."
           illustration={ChangeLedger}
           title="No hay registros para este filtro."
         />

@@ -17,6 +17,9 @@ const values = (
   producer: null,
   actor: null,
   recordType: null,
+  recordId: null,
+  actionGroup: null,
+  action: null,
   from: null,
   to: null,
   page: 1,
@@ -55,6 +58,9 @@ describe('auditQuery', () => {
       producer: null,
       actor: 'acc-2',
       recordType: null,
+      recordId: null,
+      actionGroup: null,
+      action: null,
       from: null,
       to: null,
       page: 1,
@@ -69,6 +75,9 @@ describe('auditSearchParams', () => {
         producer: 'pr-1',
         actor: 'acc-2',
         recordType: 'harvest',
+        recordId: 'h-1',
+        actionGroup: 'changed',
+        action: 'updated',
         from: '2026-11-01',
         to: '2026-11-20',
         page: 3,
@@ -77,6 +86,9 @@ describe('auditSearchParams', () => {
       producer: 'pr-1',
       actor: 'acc-2',
       record_type: 'harvest',
+      record_id: 'h-1',
+      action_group: 'changed',
+      action: 'updated',
       from: '2026-11-01',
       to: '2026-11-20',
       page: 3,
@@ -97,5 +109,15 @@ describe('hasAuditFilters', () => {
   // El productor de la cuenta técnica y la página no son filtros: «Limpiar filtros» no los quita.
   it('does not count the producer or the page', () => {
     expect(hasAuditFilters(values({ producer: 'pr-1', page: 4 }))).toBe(false);
+  });
+});
+
+describe('hasAuditFilters with the new filters', () => {
+  it.each([
+    { recordId: 'h-1' },
+    { actionGroup: 'removed' as const },
+    { action: 'voided' },
+  ])('counts %o as something to clear', (filter) => {
+    expect(hasAuditFilters(values(filter))).toBe(true);
   });
 });

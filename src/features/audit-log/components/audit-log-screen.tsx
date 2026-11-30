@@ -10,6 +10,7 @@ import { AUDIT_PAGE_SIZE } from '../audit-request';
 import { useAuditLogScreen } from '../use-audit-log-screen';
 import { AuditFiltersBar } from './audit-filters-bar';
 import { AuditLogStates } from './audit-log-states';
+import { AuditRecordHistory } from './audit-record-history';
 import { AuditTable } from './audit-table';
 
 // La bitácora de cambios de la unidad productiva, de lo más reciente a lo más antiguo. Se lee en
@@ -39,13 +40,22 @@ export function AuditLogScreen() {
         {screen.content !== 'needs-producer' && (
           <AuditFiltersBar screen={screen} />
         )}
+        {screen.content !== 'needs-producer' && screen.recordHistory && (
+          <AuditRecordHistory
+            history={screen.recordHistory}
+            onClose={() => void filters.clearRecord()}
+          />
+        )}
         <AuditLogStates screen={screen}>
           {(page) => (
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
                 {changesCountLabel(page.count)}
               </p>
-              <AuditTable entries={page.results} />
+              <AuditTable
+                entries={page.results}
+                onShowRecord={screen.showRecord}
+              />
               <Pagination
                 label="cambios"
                 onPageChange={(next) => void filters.setPage(next)}

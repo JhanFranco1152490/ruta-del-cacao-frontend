@@ -15,12 +15,19 @@ import { formatNumericDateTime } from '@/lib/format/dates';
 import type { AuditEntry } from '../api';
 import { actorName } from '../audit-actor';
 import { AuditChangeList } from './audit-change-list';
+import { AuditRecordName } from './audit-record-name';
 
 // La bitácora en cuatro columnas, para caber sin desplazarse a 1280 px: cuándo y quién, el registro,
-// la acción y lo que cambió. Es de solo lectura: ninguna fila abre nada. En celular cada fila es
-// una tarjeta con la acción de título, la fecha y quién debajo, el registro y los cambios; sin
+// la acción y lo que cambió. Es de solo lectura: lo único que se abre es el historial de un
+// registro, desde su nombre (`onShowRecord`). En celular cada fila es una tarjeta con la acción de título, la fecha y quién debajo, el registro y los cambios; sin
 // flecha de «ver», así que no necesita el margen derecho que la tabla compacta le deja.
-export function AuditTable({ entries }: { entries: readonly AuditEntry[] }) {
+export function AuditTable({
+  entries,
+  onShowRecord,
+}: {
+  entries: readonly AuditEntry[];
+  onShowRecord?: (entry: AuditEntry) => void;
+}) {
   return (
     <Table
       aria-label="Bitácora de cambios"
@@ -51,7 +58,7 @@ export function AuditTable({ entries }: { entries: readonly AuditEntry[] }) {
               <span className="block text-xs text-muted-foreground uppercase">
                 {entry.record_type_label}
               </span>
-              <span className="block">{entry.record.label}</span>
+              <AuditRecordName entry={entry} onShow={onShowRecord} />
               {entry.record.deleted && (
                 <span className="mt-1 inline-block">
                   <StatusBadge icon={Trash2} tone="info">

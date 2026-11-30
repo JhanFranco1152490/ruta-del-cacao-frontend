@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   buildAuditChange,
@@ -158,5 +158,38 @@ describe('AuditTable', () => {
 
     await user.click(less);
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('offers the history of a record by its name', async () => {
+    const user = userEvent.setup();
+    const onShowRecord = vi.fn();
+    const entry = buildAuditEntry();
+    render(<AuditTable entries={[entry]} onShowRecord={onShowRecord} />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Ver el historial de Cosecha del 14/11/2026 · P01',
+      }),
+    );
+
+    expect(onShowRecord).toHaveBeenCalledWith(entry);
+  });
+
+  it('does not offer a history without a record to ask for, or inside one', () => {
+    const unknown = buildAuditEntry({
+      record: { id: null, label: 'Cuenta eliminada', deleted: true },
+    });
+    const { rerender } = render(
+      <AuditTable entries={[unknown]} onShowRecord={vi.fn()} />,
+    );
+
+    expect(screen.queryByRole('button', { name: /historial/ })).toBeNull();
+
+    rerender(<AuditTable entries={[buildAuditEntry()]} />);
+
+    expect(screen.queryByRole('button', { name: /historial/ })).toBeNull();
+    expect(screen.getByRole('table')).toHaveTextContent(
+      'Cosecha del 14/11/2026 · P01',
+    );
   });
 });

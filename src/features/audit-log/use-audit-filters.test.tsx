@@ -33,6 +33,9 @@ describe('useAuditFilters', () => {
       producer: null,
       actor: null,
       recordType: null,
+      recordId: null,
+      actionGroup: null,
+      action: null,
       from: null,
       to: null,
       page: 1,
@@ -49,6 +52,9 @@ describe('useAuditFilters', () => {
       producer: 'pr-1',
       actor: 'acc-2',
       recordType: 'harvest',
+      recordId: null,
+      actionGroup: null,
+      action: null,
       from: '2026-11-01',
       to: '2026-11-20',
       page: 3,
@@ -117,5 +123,91 @@ describe('useAuditFilters', () => {
     await act(() => result.current.clear());
     expect(lastUrl(onUrlUpdate)).toBe('?productor=pr-1');
     expect(result.current.hasFilters).toBe(false);
+  });
+
+  it('reads the action and the record of a shared link', () => {
+    const { result } = setup(
+      '?tipo=sale&grupo=removed&accion=voided&registro=s-1',
+    );
+
+    expect(result.current.values).toMatchObject({
+      recordType: 'sale',
+      actionGroup: 'removed',
+      action: 'voided',
+      recordId: 's-1',
+    });
+    expect(result.current.hasFilters).toBe(true);
+  });
+
+  it('ignores an action or a record without a type, and an unknown kind', () => {
+    const { result } = setup('?accion=voided&registro=s-1&grupo=todo');
+
+    expect(result.current.values).toMatchObject({
+      action: null,
+      recordId: null,
+      actionGroup: null,
+    });
+    expect(result.current.hasFilters).toBe(false);
+  });
+
+  it('drops the action and the record of the previous type but keeps the kind', async () => {
+    const { result, onUrlUpdate } = setup(
+      '?tipo=sale&accion=voided&registro=s-1&grupo=removed&pagina=2',
+    );
+
+    await act(() => result.current.setRecordType('harvest'));
+
+    expect(lastUrl(onUrlUpdate)).toBe('?tipo=harvest&grupo=removed');
+  });
+
+  it('swaps a kind of action for an exact one', async () => {
+    const { result, onUrlUpdate } = setup('?tipo=sale&grupo=removed&pagina=2');
+
+    await act(() =>
+      result.current.setActionChoice({ actionGroup: null, action: 'voided' }),
+    );
+
+    expect(lastUrl(onUrlUpdate)).toBe('?tipo=sale&accion=voided');
+  });
+
+  it('sets both dates of a period at once', async () => {
+    const { result, onUrlUpdate } = setup('?pagina=2');
+
+    await act(() =>
+      result.current.setPeriod({ from: '2026-11-01', to: '2026-11-29' }),
+    );
+
+    expect(lastUrl(onUrlUpdate)).toBe('?desde=2026-11-01&hasta=2026-11-29');
+  });
+
+  it('opens the whole history of a record, leaving a step to go back', async () => {
+    const { result, onUrlUpdate } = setup(
+      '?productor=pr-1&usuario=acc-2&grupo=removed&desde=2026-11-01&pagina=2',
+    );
+
+    await act(() => result.current.showRecord('sale', 's-1'));
+
+    expect(lastUrl(onUrlUpdate)).toBe('?productor=pr-1&tipo=sale&registro=s-1');
+    expect(onUrlUpdate.mock.calls.at(-1)?.[0].options.history).toBe('push');
+  });
+
+  it('leaves the history of a record back on the whole log', async () => {
+    const { result, onUrlUpdate } = setup(
+      '?tipo=sale&registro=s-1&accion=voided&pagina=2',
+    );
+
+    await act(() => result.current.clearRecord());
+
+    expect(lastUrl(onUrlUpdate)).toBe('');
+  });
+
+  it('forgets the record of another producer', async () => {
+    const { result, onUrlUpdate } = setup(
+      '?productor=pr-1&tipo=sale&registro=s-1',
+    );
+
+    await act(() => result.current.setProducer('pr-2'));
+
+    expect(lastUrl(onUrlUpdate)).toBe('?productor=pr-2&tipo=sale');
   });
 });

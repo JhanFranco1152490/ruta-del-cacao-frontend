@@ -186,7 +186,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description La bitácora de cambios de la unidad productiva, de lo más reciente a lo más antiguo, paginada: cada modificación con quién la hizo, cuándo, el registro afectado (también si ya se eliminó) y el valor anterior y el nuevo de cada campo. Un dato personal o lo que no se muestra como valor trae `hidden` y sin valores; lo guardado antes de que el historial los tuviera, `not_recorded`. `from` y `to` son fechas locales, opcionales; `actor` es una cuenta del productor (404 si no) y `record_type`, uno de los tipos de `/options`. Solo el Productor y la cuenta técnica. */
+        /** @description La bitácora de cambios de la unidad productiva, de lo más reciente a lo más antiguo, paginada: cada modificación con quién la hizo, cuándo, el registro afectado (también si ya se eliminó) y el valor anterior y el nuevo de cada campo. Un dato personal o lo que no se muestra como valor trae `hidden` y sin valores; lo guardado antes de que el historial los tuviera, `not_recorded`. `from` y `to` son fechas locales, opcionales; `actor` es una cuenta del productor (404 si no) y `record_type`, uno de los tipos de `/options`. `action_group` deja las altas, los cambios o las eliminaciones y anulaciones de cualquier tipo; `action` (una de las del tipo) y `record_id` (el historial de un registro) exigen `record_type`. Solo el Productor y la cuenta técnica. */
         get: operations["audit_log_list"];
         put?: never;
         post?: never;
@@ -203,7 +203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Lo que se ofrece para filtrar la bitácora: las cuentas del productor, activas e inactivas, por nombre, y los tipos de registro con su etiqueta, en orden. */
+        /** @description Lo que se ofrece para filtrar la bitácora: las cuentas del productor, activas e inactivas, por nombre; los tipos de registro en orden, cada uno con sus acciones, y los grupos de acciones. */
         get: operations["audit_log_options_retrieve"];
         put?: never;
         post?: never;
@@ -2445,6 +2445,21 @@ export interface components {
             /** Format: decimal */
             sold_kg: string;
         };
+        /**
+         * @description * `added` - added
+         *     * `changed` - changed
+         *     * `removed` - removed
+         * @enum {string}
+         */
+        AuditActionGroupEnum: "added" | "changed" | "removed";
+        AuditActionGroupOption: {
+            value: components["schemas"]["AuditActionGroupEnum"];
+            label: string;
+        };
+        AuditActionOption: {
+            value: string;
+            label: string;
+        };
         AuditActor: {
             /** Format: uuid */
             id: string;
@@ -2488,6 +2503,7 @@ export interface components {
         AuditOptions: {
             actors: components["schemas"]["AuditOptionActor"][];
             record_types: components["schemas"]["AuditRecordTypeOption"][];
+            action_groups: components["schemas"]["AuditActionGroupOption"][];
         };
         AuditRecord: {
             /** Format: uuid */
@@ -2519,6 +2535,7 @@ export interface components {
         AuditRecordTypeOption: {
             value: components["schemas"]["AuditRecordTypeEnum"];
             label: string;
+            actions: components["schemas"]["AuditActionOption"][];
         };
         /**
          * @description * `text` - text
@@ -7254,6 +7271,13 @@ export interface operations {
     audit_log_list: {
         parameters: {
             query?: {
+                action?: string;
+                /**
+                 * @description * `added` - added
+                 *     * `changed` - changed
+                 *     * `removed` - removed
+                 */
+                action_group?: "added" | "changed" | "removed";
                 actor?: string;
                 from?: string;
                 /** @description Un número de página dentro del conjunto de resultados paginado. */
@@ -7262,6 +7286,7 @@ export interface operations {
                 page_size?: number;
                 /** @description Solo para la cuenta técnica, y obligatorio para ella. */
                 producer?: string;
+                record_id?: string;
                 /**
                  * @description * `farm` - farm
                  *     * `plot` - plot

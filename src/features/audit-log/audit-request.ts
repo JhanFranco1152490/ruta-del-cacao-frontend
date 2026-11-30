@@ -31,6 +31,9 @@ export const auditSearchParams = (filters: AuditLogFilters) => ({
   producer: filters.producer,
   actor: filters.actor,
   record_type: filters.recordType,
+  record_id: filters.recordId,
+  action_group: filters.actionGroup,
+  action: filters.action,
   from: filters.from,
   to: filters.to,
   page: filters.page,
@@ -40,4 +43,12 @@ export const auditSearchParams = (filters: AuditLogFilters) => ({
 // Si hay algo que «Limpiar filtros» quitaría. El productor de la cuenta técnica no cuenta: es a
 // quién se mira, no un filtro de lo que se mira.
 export const hasAuditFilters = (values: AuditFilterValues) =>
-  Boolean(values.actor || values.recordType || values.from || values.to);
+  [
+    values.actor,
+    values.recordType,
+    values.recordId,
+    values.actionGroup,
+    values.action,
+    values.from,
+    values.to,
+  ].some(Boolean);

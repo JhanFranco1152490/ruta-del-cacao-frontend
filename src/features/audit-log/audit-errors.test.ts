@@ -76,3 +76,20 @@ describe('auditErrors', () => {
     expect(AUDIT_FAILED_MESSAGE).toBe('No fue posible cargar la bitácora.');
   });
 });
+
+describe('auditErrors of the action and record filters', () => {
+  it.each(['action', 'action_group', 'record_id'])(
+    'says under the filters what is wrong with %s',
+    (field) => {
+      const error = apiError(400, 'validation_error', 'Datos inválidos.', {
+        [field]: ['No vale.'],
+      });
+
+      expect(auditErrors(error)).toEqual({
+        period: null,
+        filter: 'No vale.',
+        notice: null,
+      });
+    },
+  );
+});

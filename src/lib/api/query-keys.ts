@@ -1,3 +1,5 @@
+import type { components } from '@/lib/api/schema';
+
 // Los filtros de la pantalla Calidad que cambian lo que se pide. La cuenta técnica elige el
 // productor; las demás cuentas pasan `null`.
 export type QualityFilters = {
@@ -84,6 +86,10 @@ export type AuditLogFilters = {
   producer: string | null;
   actor: string | null;
   recordType: string | null;
+  // Un registro y una acción exacta solo valen dentro de su tipo.
+  recordId: string | null;
+  actionGroup: components['schemas']['AuditActionGroupEnum'] | null;
+  action: string | null;
   from: string | null;
   to: string | null;
   page: number;
