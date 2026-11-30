@@ -53,6 +53,14 @@ describe('SearchSelect', () => {
     ]);
   });
 
+  it('names the button that opens the list, which only shows an icon', () => {
+    render(<Harness />);
+
+    expect(
+      screen.getByRole('button', { name: 'Mostrar opciones' }),
+    ).toBeInTheDocument();
+  });
+
   it('narrows the list as the person types, ignoring accents and case', async () => {
     render(<Harness />);
 

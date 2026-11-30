@@ -72,6 +72,8 @@ function ComboboxInput({
       <InputGroupAddon align="inline-end">
         {showTrigger && (
           <InputGroupButton
+            // Es un ícono solo: sin nombre, un lector de pantalla anuncia un botón vacío.
+            aria-label="Mostrar opciones"
             size="icon-xs"
             variant="ghost"
             render={<ComboboxTrigger />}
