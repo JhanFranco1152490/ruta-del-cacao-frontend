@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { OnlineOnly } from '@/components/online-only';
 import { PageNotice } from '@/components/page-notice';
-import { navItemForPath } from '@/config/navigation';
+import { isActiveRoute, navItemForPath } from '@/config/navigation';
 import { useSession } from '@/hooks/use-session';
 import { hasAnyPermission } from '@/lib/permissions';
 import type { NavItem } from '@/types/navigation';
@@ -33,6 +33,11 @@ export function SectionGate({
       />
     );
   }
-  if (section.needsConnection) return <OnlineOnly>{children}</OnlineOnly>;
+  const opensOffline = section.offlineRoutes?.some((route) =>
+    isActiveRoute(route, pathname),
+  );
+  if (section.needsConnection && !opensOffline) {
+    return <OnlineOnly>{children}</OnlineOnly>;
+  }
   return children;
 }

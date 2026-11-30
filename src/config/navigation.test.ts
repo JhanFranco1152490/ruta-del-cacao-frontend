@@ -247,7 +247,6 @@ describe('NAV_ITEMS', () => {
       NAV_ITEMS.filter((item) => item.needsConnection).map((item) => item.href),
     ).toEqual([
       '/productores',
-      '/sanidad',
       '/lotes',
       '/indicadores',
       '/reportes',
