@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { queryKeys } from '@/lib/api/query-keys';
 import { apiError, buildProducer, buildSession } from '@/test/factories';
@@ -9,7 +9,6 @@ import { apiUrl, municipalitiesHandler } from '@/test/handlers';
 import { expectVisibleFocusOutline } from '@/test/focus-outline';
 import { renderWithProviders } from '@/test/render';
 import { mockLocation } from '@/test/router';
-import { stubWideScreen } from '@/test/screen-size';
 import { server } from '@/test/server';
 
 import type { Producer } from '../api';
@@ -65,9 +64,6 @@ const heroStatus = () =>
   within(
     screen.getByRole('heading', { level: 1, hidden: true }).closest('section')!,
   );
-// Desactivar y Eliminar son botones en pantallas anchas; en celular van en «⋯».
-beforeEach(stubWideScreen);
-afterEach(() => vi.unstubAllGlobals());
 
 describe('ProducerDetailScreen', () => {
   it('shows the record with the sensitive data masked', async () => {
