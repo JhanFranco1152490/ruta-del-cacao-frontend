@@ -1,30 +1,13 @@
 'use client';
 
-import { FilterRow } from '@/components/filter-row';
-import {
-  SearchSelect,
-  type SearchSelectOption,
-} from '@/components/search-select';
+import { chosenOption } from '@/components/chosen-option';
+import { FilterRow, FLUID_FILTER_CLASS } from '@/components/filter-row';
+import { SearchSelect } from '@/components/search-select';
 import { SelectField } from '@/components/select-field';
 import { Button } from '@/components/ui/button';
 
 import type { harvestFilterOptions } from '../harvest-rows';
 import type { useHarvestFilters } from '../use-harvest-filters';
-
-// En celular los filtros van en columna bajo «Filtros», a todo el ancho: `basis` en una columna es
-// el alto, y daría a cada uno 11 rem de alto. De `sm` en adelante comparten la fila.
-const FILTER_WIDTH = 'w-full sm:min-w-40 sm:flex-1 sm:basis-44';
-
-// La opción de un filtro puesto. Si ya no está entre las del mes (la finca no tiene cosechas en
-// este periodo), se muestra con un texto que lo dice.
-function chosen(
-  id: string | undefined,
-  options: readonly SearchSelectOption[],
-  missing: string,
-): SearchSelectOption | null {
-  if (!id) return null;
-  return options.find((option) => option.id === id) ?? { id, label: missing };
-}
 
 // Los filtros de la lista del mes. La parcela va siempre a la vista; los demás, en celular, tras
 // «Filtros».
@@ -53,7 +36,7 @@ export function HarvestFiltersBar({
           label="Parcela"
           onChange={(option) => state.setPlot(option?.id ?? null)}
           options={plots}
-          value={chosen(
+          value={chosenOption(
             filters.plot,
             plots,
             'Parcela sin cosechas en este mes',
@@ -75,12 +58,12 @@ export function HarvestFiltersBar({
     >
       <SearchSelect
         allLabel="Todas las fincas"
-        className={FILTER_WIDTH}
+        className={FLUID_FILTER_CLASS}
         compact
         label="Finca"
         onChange={(option) => state.setFarm(option?.id ?? null)}
         options={options.farms}
-        value={chosen(
+        value={chosenOption(
           filters.farm,
           options.farms,
           'Finca sin cosechas en este mes',
@@ -92,7 +75,7 @@ export function HarvestFiltersBar({
         label="Variedad"
         onChange={(event) => state.setVariety(event.target.value || null)}
         value={filters.variety ?? ''}
-        wrapperClassName={FILTER_WIDTH}
+        wrapperClassName={FLUID_FILTER_CLASS}
       >
         <option value="">Todas las variedades</option>
         {options.varieties.map(({ id, label }) => (
@@ -107,7 +90,7 @@ export function HarvestFiltersBar({
         label="Recolector"
         onChange={(event) => state.setCollector(event.target.value || null)}
         value={filters.collector ?? ''}
-        wrapperClassName={FILTER_WIDTH}
+        wrapperClassName={FLUID_FILTER_CLASS}
       >
         <option value="">Todos los recolectores</option>
         {options.collectors.map(({ id, label }) => (
@@ -126,7 +109,7 @@ export function HarvestFiltersBar({
           )
         }
         value={filters.lot ?? ''}
-        wrapperClassName={FILTER_WIDTH}
+        wrapperClassName={FLUID_FILTER_CLASS}
       >
         <option value="">Con y sin lote</option>
         <option value="without">Sin lote</option>

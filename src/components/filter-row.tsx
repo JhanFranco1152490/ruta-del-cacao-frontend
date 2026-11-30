@@ -6,6 +6,10 @@ import { type ReactNode, useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+// Un filtro que reparte la fila con los demás. En celular van en columna bajo «Filtros», a todo el
+// ancho: `basis` en una columna es el alto, y daría a cada uno 11 rem de alto.
+export const FLUID_FILTER_CLASS = 'w-full sm:min-w-40 sm:flex-1 sm:basis-44';
+
 // Todos los filtros de una lista miden lo mismo (40 px, texto de 14 px), sea un buscador, una lista
 // o una fecha: antes cada pantalla los dejaba de 40 o de 44 px. Lo usan también las barras de
 // filtros que no son una `FilterRow` (actividades, infraestructura).

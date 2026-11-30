@@ -1,11 +1,12 @@
 'use client';
 
-import { FILTER_CONTROLS_CLASS } from '@/components/filter-row';
-import { ProducerFilter } from '@/components/producer-filter';
+import { chosenOption } from '@/components/chosen-option';
 import {
-  SearchSelect,
-  type SearchSelectOption,
-} from '@/components/search-select';
+  FILTER_CONTROLS_CLASS,
+  FLUID_FILTER_CLASS,
+} from '@/components/filter-row';
+import { ProducerFilter } from '@/components/producer-filter';
+import { SearchSelect } from '@/components/search-select';
 import { Button } from '@/components/ui/button';
 import { useProducerSummary } from '@/lib/api/producer-options';
 
@@ -17,21 +18,6 @@ import type {
 import { farmLabel } from '@/lib/format/place-label';
 
 // El ancho de cada filtro de la fila: crece para llenarla y cabe en el celular.
-// En celular los filtros van en columna bajo «Filtros», a todo el ancho: `basis` en una columna es
-// el alto, y daría a cada uno 11 rem de alto. De `sm` en adelante comparten la fila.
-const FILTER_WIDTH = 'w-full sm:min-w-40 sm:flex-1 sm:basis-44';
-
-// La opción que muestra un filtro puesto. Si ya no está entre las que se ofrecen (la finca o la
-// parcela no tiene actividades en este periodo), se muestra con un texto que lo dice.
-function selected(
-  id: string | null,
-  options: readonly SearchSelectOption[],
-  missing: string,
-): SearchSelectOption | null {
-  if (id === null) return null;
-  return options.find((option) => option.id === id) ?? { id, label: missing };
-}
-
 // Los filtros del calendario en una fila: finca, parcela y responsable, el atajo de lo asignado a
 // la persona y, si hay alguno puesto, el botón para quitarlos. El estado se filtra desde los
 // recuentos, que ya muestran cuántas hay de cada uno.
@@ -85,7 +71,7 @@ export function ActivityFiltersBar({
     <div className={`flex flex-wrap items-end gap-2 ${FILTER_CONTROLS_CLASS}`}>
       {onProducer && (
         <ProducerFilter
-          className={FILTER_WIDTH}
+          className={FLUID_FILTER_CLASS}
           compact
           onClear={() => onProducer(null)}
           onSelect={onProducer}
@@ -96,7 +82,7 @@ export function ActivityFiltersBar({
       )}
       {onlyFarm ? (
         <SearchSelect
-          className={FILTER_WIDTH}
+          className={FLUID_FILTER_CLASS}
           compact
           disabled
           label="Finca"
@@ -107,7 +93,7 @@ export function ActivityFiltersBar({
       ) : (
         <SearchSelect
           allLabel="Todas las fincas"
-          className={FILTER_WIDTH}
+          className={FLUID_FILTER_CLASS}
           compact
           label="Finca"
           onChange={(option) => onFarm(option?.id ?? null)}
@@ -115,7 +101,7 @@ export function ActivityFiltersBar({
             id: farm.id,
             label: farmLabel(farm),
           }))}
-          value={selected(
+          value={chosenOption(
             filters.farm,
             farmOptions.map((farm) => ({
               id: farm.id,
@@ -127,12 +113,12 @@ export function ActivityFiltersBar({
       )}
       <SearchSelect
         allLabel="Todas las parcelas"
-        className={FILTER_WIDTH}
+        className={FLUID_FILTER_CLASS}
         compact
         label="Parcela"
         onChange={(option) => onPlot(option?.id ?? null)}
         options={plotChoices}
-        value={selected(
+        value={chosenOption(
           filters.plot,
           plotChoices,
           'Parcela sin actividades en este periodo',
@@ -140,12 +126,12 @@ export function ActivityFiltersBar({
       />
       <SearchSelect
         allLabel="Todos los responsables"
-        className={FILTER_WIDTH}
+        className={FLUID_FILTER_CLASS}
         compact
         label="Responsable"
         onChange={(option) => onAssignee(option?.id ?? null)}
         options={assigneeOptions}
-        value={selected(filters.assignee, assigneeOptions, 'Otra cuenta')}
+        value={chosenOption(filters.assignee, assigneeOptions, 'Otra cuenta')}
       />
       <Button
         aria-pressed={assignedToMe}
