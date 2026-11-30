@@ -778,8 +778,10 @@ src/
     historial tuviera valores). Los números conservan los decimales que manda el servidor
     (`formatFixedDecimal`: «125,0», «1,20»), las fechas llevan el año y `bool` es **Sí** / **No**.
     `before` y `after` son JSON sin tipo en el esquema: `api.ts` los declara `AuditValue`.
-  - **La tabla** (`audit-table.tsx`) tiene cuatro columnas para caber a 1280 px: fecha con el usuario
-    (o **Cuenta eliminada**), registro con su tipo y la insignia **Eliminado**, acción y cambios. Una
+  - **La tabla** (`audit-table.tsx`) tiene cuatro columnas para caber a 1280 px: **Fecha y usuario**
+    (sin usuario, `audit-actor.ts` dice **Sistema** si `by_system` o **Cuenta eliminada** si no),
+    registro con su tipo y la insignia **Eliminado**, acción y cambios. Una página que ya no existe
+    vuelve a la primera (`useMissingPageReset`). Una
     fila muestra tres cambios y **Ver N cambios más** despliega el resto (con cuatro se ven los
     cuatro, `visible-changes.ts`). En celular, una tarjeta por fila con la acción de título. La
     ilustración de los vacíos es `ChangeLedger`. Los 17 tipos de registro están en
