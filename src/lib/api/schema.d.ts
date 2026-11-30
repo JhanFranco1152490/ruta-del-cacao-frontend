@@ -2517,11 +2517,13 @@ export interface components {
          *     * `plot_characterization` - plot_characterization
          *     * `input` - input
          *     * `activity` - activity
+         *     * `evidence` - evidence
          *     * `harvest` - harvest
          *     * `lot` - lot
          *     * `facility` - facility
          *     * `fermentation` - fermentation
          *     * `drying` - drying
+         *     * `postharvest_parameters` - postharvest_parameters
          *     * `quality` - quality
          *     * `stock` - stock
          *     * `warehouse` - warehouse
@@ -2531,7 +2533,7 @@ export interface components {
          *     * `role` - role
          * @enum {string}
          */
-        AuditRecordTypeEnum: "farm" | "plot" | "plot_characterization" | "input" | "activity" | "harvest" | "lot" | "facility" | "fermentation" | "drying" | "quality" | "stock" | "warehouse" | "buyer" | "sale" | "account" | "role";
+        AuditRecordTypeEnum: "farm" | "plot" | "plot_characterization" | "input" | "activity" | "evidence" | "harvest" | "lot" | "facility" | "fermentation" | "drying" | "postharvest_parameters" | "quality" | "stock" | "warehouse" | "buyer" | "sale" | "account" | "role";
         AuditRecordTypeOption: {
             value: components["schemas"]["AuditRecordTypeEnum"];
             label: string;
@@ -7293,11 +7295,13 @@ export interface operations {
                  *     * `plot_characterization` - plot_characterization
                  *     * `input` - input
                  *     * `activity` - activity
+                 *     * `evidence` - evidence
                  *     * `harvest` - harvest
                  *     * `lot` - lot
                  *     * `facility` - facility
                  *     * `fermentation` - fermentation
                  *     * `drying` - drying
+                 *     * `postharvest_parameters` - postharvest_parameters
                  *     * `quality` - quality
                  *     * `stock` - stock
                  *     * `warehouse` - warehouse
@@ -7306,7 +7310,7 @@ export interface operations {
                  *     * `account` - account
                  *     * `role` - role
                  */
-                record_type?: "farm" | "plot" | "plot_characterization" | "input" | "activity" | "harvest" | "lot" | "facility" | "fermentation" | "drying" | "quality" | "stock" | "warehouse" | "buyer" | "sale" | "account" | "role";
+                record_type?: "farm" | "plot" | "plot_characterization" | "input" | "activity" | "evidence" | "harvest" | "lot" | "facility" | "fermentation" | "drying" | "postharvest_parameters" | "quality" | "stock" | "warehouse" | "buyer" | "sale" | "account" | "role";
                 to?: string;
             };
             header?: never;
