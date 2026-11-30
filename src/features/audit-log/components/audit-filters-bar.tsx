@@ -26,7 +26,7 @@ export function AuditFiltersBar({ screen }: { screen: AuditLogScreenState }) {
       search={
         <SearchSelect
           allLabel="Todos los usuarios"
-          className="w-full sm:w-56"
+          className="w-full sm:w-48"
           compact
           label="Usuario"
           onChange={(option) => void filters.setActor(option?.id ?? null)}
@@ -62,7 +62,7 @@ export function AuditFiltersBar({ screen }: { screen: AuditLogScreenState }) {
           void filters.setRecordType(isAuditRecordType(value) ? value : null);
         }}
         value={values.recordType ?? ''}
-        wrapperClassName="w-full sm:w-52"
+        wrapperClassName="w-full sm:w-48"
       >
         <option value="">Todos los registros</option>
         {screen.recordTypes.map(({ value, label }) => (

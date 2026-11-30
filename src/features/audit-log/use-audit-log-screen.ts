@@ -1,5 +1,6 @@
 'use client';
 
+import { useMissingPageReset } from '@/hooks/use-missing-page-reset';
 import { useSession } from '@/hooks/use-session';
 import { useProducerSummary } from '@/lib/api/producer-options';
 
@@ -27,6 +28,11 @@ export function useAuditLogScreen() {
 
   const log = useAuditLog(query, ready && !invalid);
   const options = useAuditOptions(query.producer, ready);
+  const pageMissing = useMissingPageReset(
+    log.error,
+    filters.values.page,
+    filters.setPage,
+  );
   const refused = log.error ? auditErrors(log.error) : NO_ERRORS;
 
   return {
@@ -44,7 +50,7 @@ export function useAuditLogScreen() {
     content: auditContent({
       needsProducer,
       periodInvalid: !!invalid,
-      pending: sessionPending || log.isPending,
+      pending: sessionPending || log.isPending || pageMissing,
       notice: refused.notice,
       filterError: refused.filter,
       total: log.data?.count ?? 0,

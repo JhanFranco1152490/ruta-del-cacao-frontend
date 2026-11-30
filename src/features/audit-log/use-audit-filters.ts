@@ -6,6 +6,7 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
+import { useCallback } from 'react';
 
 import { parseAsIsoDate } from '@/lib/navigation/iso-date-parser';
 
@@ -49,6 +50,11 @@ export function useAuditFilters() {
     to: params.to,
     page: Math.max(1, params.page),
   };
+  // Estable entre renders: la vuelta a la primera página la usa en un efecto.
+  const setPage = useCallback(
+    (page: number) => setParams({ page }),
+    [setParams],
+  );
 
   return {
     values,
@@ -59,7 +65,7 @@ export function useAuditFilters() {
     // El campo de fecha vacío llega como texto vacío.
     setFrom: (from: string) => setParams({ from: from || null, page: null }),
     setTo: (to: string) => setParams({ to: to || null, page: null }),
-    setPage: (page: number) => setParams({ page }),
+    setPage,
     // Las cuentas del productor anterior no son de este.
     setProducer: (producer: string | null) =>
       setParams({ producer, actor: null, page: null }),

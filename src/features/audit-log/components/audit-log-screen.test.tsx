@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { OnUrlUpdateFunction } from 'nuqs/adapters/testing';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { queryKeys } from '@/lib/api/query-keys';
 import { PERIOD_ERROR_MESSAGE } from '@/lib/period';
@@ -42,7 +43,12 @@ beforeEach(() => {
 function renderScreen({
   searchParams = '',
   superuser = false,
-}: { searchParams?: string; superuser?: boolean } = {}) {
+  onUrlUpdate,
+}: {
+  searchParams?: string;
+  superuser?: boolean;
+  onUrlUpdate?: OnUrlUpdateFunction;
+} = {}) {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(
     queryKeys.session(),
@@ -54,8 +60,12 @@ function renderScreen({
   return renderWithProviders(<AuditLogScreen />, {
     queryClient,
     searchParams,
+    onUrlUpdate,
   });
 }
+
+const lastUrlUpdate = (spy: Mock<OnUrlUpdateFunction>) =>
+  spy.mock.calls.at(-1)![0].searchParams;
 
 const query = (params: URLSearchParams) => Object.fromEntries(params);
 
@@ -107,6 +117,28 @@ describe('AuditLogScreen', () => {
     await user.click(within(pages).getByRole('button', { name: 'Siguiente' }));
 
     await waitFor(() => expect(logRequests.at(-1)?.get('page')).toBe('2'));
+  });
+
+  it('goes back to the first page when the one asked no longer exists', async () => {
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    server.use(
+      http.get(apiUrl('/api/audit-log'), ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        logRequests.push(params);
+        return params.get('page') === '99'
+          ? apiError(404, 'not_found', 'Página inválida.')
+          : HttpResponse.json(buildPage(buildAuditEntries(), 7));
+      }),
+    );
+    renderScreen({ searchParams: '?pagina=99', onUrlUpdate });
+
+    expect(await screen.findByText('7 cambios')).toBeInTheDocument();
+    expect(screen.queryByText('Página inválida.')).toBeNull();
+    expect(logRequests.map((params) => params.get('page'))).toEqual([
+      '99',
+      '1',
+    ]);
+    expect(lastUrlUpdate(onUrlUpdate).has('pagina')).toBe(false);
   });
 
   it('asks the log with the filters of a shared link', async () => {
