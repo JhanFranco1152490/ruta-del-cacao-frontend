@@ -1,5 +1,7 @@
 'use client';
 
+import { chosenOption } from '@/components/chosen-option';
+import { DateRangeFilter } from '@/components/date-range-filter';
 import { FilterRow } from '@/components/filter-row';
 import { ProducerFilter } from '@/components/producer-filter';
 import {
@@ -7,20 +9,10 @@ import {
   type SearchSelectOption,
 } from '@/components/search-select';
 import { SelectField } from '@/components/select-field';
-import { TextField } from '@/components/text-field';
 import { Button } from '@/components/ui/button';
 import { useProducerSummary } from '@/lib/api/producer-options';
 
 import type { HistoryFilters } from '../history-filters';
-
-const chosen = (
-  id: string | null,
-  options: readonly SearchSelectOption[],
-  name: (id: string) => string,
-): SearchSelectOption | null =>
-  id === null
-    ? null
-    : (options.find((option) => option.id === id) ?? { id, label: name(id) });
 
 // Los filtros del historial en una fila, como los de Insumos y Actividades: finca, parcela, plaga o
 // enfermedad y periodo. En celular quedan la finca y «Filtros». La cuenta técnica elige además el
@@ -81,7 +73,11 @@ export function HistoryFiltersBar({
             label="Finca"
             onChange={(option) => onFarm(option?.id ?? null)}
             options={farmOptions}
-            value={chosen(filters.farm, farmOptions, farmName)}
+            value={chosenOption(
+              filters.farm,
+              farmOptions,
+              filters.farm ? farmName(filters.farm) : '',
+            )}
           />
         }
       >
@@ -103,7 +99,11 @@ export function HistoryFiltersBar({
           label="Parcela"
           onChange={(option) => onPlot(option?.id ?? null)}
           options={plotOptions}
-          value={chosen(filters.plot, plotOptions, plotCode)}
+          value={chosenOption(
+            filters.plot,
+            plotOptions,
+            filters.plot ? plotCode(filters.plot) : '',
+          )}
         />
         {!placesOnly && (
           <SelectField
@@ -123,32 +123,13 @@ export function HistoryFiltersBar({
           </SelectField>
         )}
         {!placesOnly && (
-          <div className="flex w-full items-start gap-2 sm:w-auto">
-            <TextField
-              className="h-10 text-sm"
-              error={periodError}
-              hideLabel
-              label="Desde"
-              onChange={(event) => onFrom(event.target.value)}
-              title="Desde"
-              type="date"
-              value={filters.from ?? ''}
-              wrapperClassName="min-w-0 flex-1 sm:w-40 sm:flex-none"
-            />
-            <span aria-hidden="true" className="pt-2">
-              –
-            </span>
-            <TextField
-              className="h-10 text-sm"
-              hideLabel
-              label="Hasta"
-              onChange={(event) => onTo(event.target.value)}
-              title="Hasta"
-              type="date"
-              value={filters.to ?? ''}
-              wrapperClassName="min-w-0 flex-1 sm:w-40 sm:flex-none"
-            />
-          </div>
+          <DateRangeFilter
+            error={periodError}
+            from={filters.from}
+            onFrom={onFrom}
+            onTo={onTo}
+            to={filters.to}
+          />
         )}
       </FilterRow>
       {(placesOnly ? !!(filters.farm || filters.plot) : hasFilters) && (
