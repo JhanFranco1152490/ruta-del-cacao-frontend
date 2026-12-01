@@ -2,7 +2,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PERMISSIONS } from '@/lib/permissions';
 import {
@@ -15,7 +15,6 @@ import {
 import { apiUrl, municipalitiesHandler } from '@/test/handlers';
 import { renderWithProviders } from '@/test/render';
 import { router } from '@/test/router';
-import { stubWideScreen } from '@/test/screen-size';
 import { server } from '@/test/server';
 
 import type { Producer } from '../api';
@@ -99,10 +98,6 @@ beforeEach(() => {
   dependents();
 });
 
-// Desactivar y Eliminar son botones en pantallas anchas; en celular van en «⋯».
-beforeEach(stubWideScreen);
-afterEach(() => vi.unstubAllGlobals());
-
 describe('deleting a producer from the record', () => {
   it('counts the inputs of the catalog that go with the producer', async () => {
     dependents({ inputs: 3 });
@@ -142,6 +137,23 @@ describe('deleting a producer from the record', () => {
 
     expect(await within(dialog).findByText('2 fincas')).toBeInTheDocument();
     expect(within(dialog).queryByText(/insumo/i)).not.toBeInTheDocument();
+  });
+
+  it('keeps it in its own row at the end of the record, also on a phone', async () => {
+    renderWithProviders(<ProducerDetailScreen id="p1" />);
+
+    const remove = await screen.findByRole('button', {
+      name: 'Eliminar productor',
+    });
+    const back = screen.getByRole('link', { name: 'Volver' });
+
+    expect(back.parentElement).toContainElement(remove);
+    expect(
+      screen.getAllByRole('button', { name: 'Desactivar' }),
+    ).not.toHaveLength(0);
+    expect(
+      screen.queryByRole('button', { name: /Más acciones/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('offers it only with the permission', async () => {

@@ -10,10 +10,7 @@ import {
 import type { Producer, ProducerStatus } from '../api';
 import { useProducerStatusChange } from '../use-producer-status-change';
 
-export const PRODUCER_STATUS_ACTIONS: Record<
-  ProducerStatus,
-  StatusChangeAction
-> = {
+const PRODUCER_STATUS_ACTIONS: Record<ProducerStatus, StatusChangeAction> = {
   inactive: {
     trigger: 'Desactivar',
     title: '¿Desactivar productor?',
@@ -37,10 +34,7 @@ export const PRODUCER_STATUS_ACTIONS: Record<
 };
 
 // Reactivar el productor reactiva también su cuenta de acceso si estaba desactivada.
-export const producerStatusActionFor = (
-  status: ProducerStatus,
-  producer: Producer,
-) =>
+const producerStatusActionFor = (status: ProducerStatus, producer: Producer) =>
   status === 'active' && producer.account?.status === 'inactive'
     ? {
         ...PRODUCER_STATUS_ACTIONS.active,

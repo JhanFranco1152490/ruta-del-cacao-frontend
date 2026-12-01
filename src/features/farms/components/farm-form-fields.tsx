@@ -200,7 +200,6 @@ export function FarmFormFields({
                 inputClassName={CAPTURE_FIELD_CLASS}
                 label="Municipio"
                 name="municipality_id"
-                placeholder="Elige un municipio"
               />
               <TextField
                 className={CAPTURE_FIELD_CLASS}

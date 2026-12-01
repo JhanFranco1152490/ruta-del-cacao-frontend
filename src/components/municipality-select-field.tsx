@@ -18,7 +18,7 @@ export function MunicipalitySelectField<T extends FieldValues>({
   name,
   label,
   error,
-  placeholder = 'Selecciona un municipio',
+  placeholder = 'Selecciona',
   inputClassName,
   className,
 }: {

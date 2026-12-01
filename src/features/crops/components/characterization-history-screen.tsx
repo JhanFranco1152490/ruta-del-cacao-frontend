@@ -7,7 +7,9 @@ import { ErrorState } from '@/components/error-state';
 import { PlotOutline } from '@/components/illustrations/plot-outline';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { useSession } from '@/hooks/use-session';
 import { isPausedWithoutData } from '@/lib/offline/paused-read';
+import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 
 import { useCharacterizationHistory } from '../api';
 import { characterizationPath } from '../characterization-paths';
@@ -28,7 +30,12 @@ export function CharacterizationHistoryScreen({
   plot: HistoryPlot;
 }) {
   const history = useCharacterizationHistory(plot.id);
-  const backHref = characterizationPath(plot.id, farm.id);
+  const session = useSession();
+  // Quien solo consulta no abre la ficha: ni la ruta ni «Volver» lo llevan a una pantalla sin
+  // acceso.
+  const formHref = hasPermission(session.data, PERMISSIONS.CROPS_CHARACTERIZE)
+    ? characterizationPath(plot.id, farm.id)
+    : undefined;
   const events = history.data?.pages.flatMap((page) => page.results) ?? [];
 
   return (
@@ -38,12 +45,14 @@ export function CharacterizationHistoryScreen({
           { label: 'Fincas', href: '/fincas' },
           { label: farm.name, href: farm.detailPath },
           { label: plot.code },
-          { label: 'Caracterización', href: backHref },
+          { label: 'Caracterización', href: formHref },
           { label: 'Historial' },
         ]}
       />
       <div className="mt-2">
-        <BackLink href={backHref}>Volver a la caracterización</BackLink>
+        <BackLink href={formHref ?? farm.detailPath}>
+          {formHref ? 'Volver a la caracterización' : 'Volver a la finca'}
+        </BackLink>
       </div>
       <PageHeader
         tone="bosque"
