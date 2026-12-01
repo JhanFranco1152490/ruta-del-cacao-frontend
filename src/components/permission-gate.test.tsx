@@ -30,7 +30,15 @@ describe('PermissionGate', () => {
   it('hides the screen without them', () => {
     renderGate([PERMISSIONS.PRODUCERS_VIEW, PERMISSIONS.FARMS_VIEW]);
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Acceso no disponible');
+    expect(
+      screen.getByRole('heading', { name: 'Acceso no disponible' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Tu cuenta no tiene permiso para abrir esta pantalla.',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Volver al inicio' }),
+    ).toHaveAttribute('href', '/');
     expect(screen.queryByText('Formulario de finca')).not.toBeInTheDocument();
   });
 });

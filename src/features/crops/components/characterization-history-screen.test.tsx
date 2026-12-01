@@ -1,12 +1,14 @@
 import { onlineManager } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { PERMISSIONS } from '@/lib/permissions';
 import {
   apiError,
   buildCharacterizationEvent,
+  buildSession,
   buildSnapshotPlanting,
 } from '@/test/factories';
 import { apiUrl, characterizationHistoryHandler } from '@/test/handlers';
@@ -68,6 +70,14 @@ const render = (queryClient = createTestQueryClient()) => {
   );
   return userEvent.setup();
 };
+
+function signIn(permissions: string[]) {
+  server.use(
+    http.get(apiUrl('/api/auth/me'), () =>
+      HttpResponse.json(buildSession({ permissions })),
+    ),
+  );
+}
 
 const versionItem = (version: number) =>
   screen.getByRole('heading', { name: `Versión ${version}` }).closest('li')!;
@@ -259,6 +269,7 @@ describe('CharacterizationHistoryScreen', () => {
   });
 
   it('links back to the farm and to the characterization of the plot', async () => {
+    signIn([PERMISSIONS.PLOTS_VIEW, PERMISSIONS.CROPS_CHARACTERIZE]);
     server.use(characterizationHistoryHandler(threeVersions));
     render();
     await screen.findByRole('heading', { name: 'Versión 3' });
@@ -268,10 +279,34 @@ describe('CharacterizationHistoryScreen', () => {
       FARM.detailPath,
     );
     expect(
-      screen.getByRole('link', { name: 'Volver a la caracterización' }),
+      await screen.findByRole('link', { name: 'Volver a la caracterización' }),
     ).toHaveAttribute(
       'href',
-      expect.stringContaining('/fincas/parcelas/caracterizacion?'),
+      '/fincas/parcelas/caracterizacion?id=pl1&finca=f1',
     );
+    expect(
+      screen.getByRole('link', { name: 'Caracterización' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('CharacterizationHistoryScreen, the way back', () => {
+  it('goes back to the farm for who can only read, without a link to the form', async () => {
+    signIn([PERMISSIONS.PLOTS_VIEW]);
+    server.use(characterizationHistoryHandler(threeVersions));
+    render();
+    await screen.findAllByRole('heading', { name: /^Versión/ });
+
+    expect(
+      screen.getByRole('link', { name: 'Volver a la finca' }),
+    ).toHaveAttribute('href', FARM.detailPath);
+    expect(
+      screen.queryByRole('link', { name: 'Caracterización' }),
+    ).not.toBeInTheDocument();
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.getAttribute('href')).not.toContain(
+        '/fincas/parcelas/caracterizacion',
+      );
+    }
   });
 });

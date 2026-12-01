@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { ErrorState } from '@/components/error-state';
+import { UnavailablePage } from '@/components/unavailable-page';
 import { useSession } from '@/hooks/use-session';
 import { hasPermission, type Permission } from '@/lib/permissions';
 
@@ -20,7 +20,14 @@ export function PermissionGate({
   const session = useSession();
   if (session.isPending) return <p role="status">Cargando sesión…</p>;
   if (!anyOf.some((permission) => hasPermission(session.data, permission))) {
-    return <ErrorState message="Acceso no disponible" />;
+    return (
+      <UnavailablePage
+        backHref="/"
+        backLabel="Volver al inicio"
+        message="Tu cuenta no tiene permiso para abrir esta pantalla."
+        title="Acceso no disponible"
+      />
+    );
   }
   return children;
 }

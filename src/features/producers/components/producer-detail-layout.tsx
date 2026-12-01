@@ -18,12 +18,10 @@ import {
 } from '@/components/page-blocks/section-card';
 import { StatCell, StatStrip } from '@/components/page-blocks/stat-strip';
 import { buttonVariants } from '@/components/ui/button';
-import { useIsDesktop } from '@/hooks/use-is-desktop';
 import { formatLongDate } from '@/lib/format/dates';
 
 import type { Producer } from '../api';
 import { ProducerAccountCard } from './producer-account-card';
-import { ProducerActionsMenu } from './producer-actions-menu';
 import { ProducerDeleteDialog } from './producer-delete-dialog';
 import { ProducerStatusBadge } from './producer-status-badge';
 import { ProducerStatusDialog } from './producer-status-dialog';
@@ -51,7 +49,6 @@ export function ProducerDetailLayout({
   const name = `${producer.first_name} ${producer.last_name}`;
   const editHref = `/productores/${producer.id}/editar`;
   const active = producer.status === 'active';
-  const isDesktop = useIsDesktop();
   return (
     <>
       {breadcrumb}
@@ -69,27 +66,10 @@ export function ProducerDetailLayout({
             >
               <Pencil aria-hidden="true" className="size-4" /> Editar datos
             </EditorLink>
-            {/* Con espacio, cada acción es un botón; en celular, las de poco uso van en «⋯». */}
-            {isDesktop ? (
-              <>
-                <ProducerStatusDialog
-                  producer={producer}
-                  target={active ? 'inactive' : 'active'}
-                />
-                {canDelete && (
-                  <ProducerDeleteDialog
-                    onDone={onDeleted}
-                    producer={producer}
-                  />
-                )}
-              </>
-            ) : (
-              <ProducerActionsMenu
-                canDelete={canDelete}
-                onDeleted={onDeleted}
-                producer={producer}
-              />
-            )}
+            <ProducerStatusDialog
+              producer={producer}
+              target={active ? 'inactive' : 'active'}
+            />
           </>
         }
         chips={
@@ -191,8 +171,14 @@ export function ProducerDetailLayout({
           </p>
         </SectionCard>
       </div>
+      {/* Eliminar va aparte, al final: solo sirve para un productor creado por error y no debe
+          estar junto a «Editar datos». */}
       <div className="mt-6">
-        <DetailFooter backHref={backHref} />
+        <DetailFooter backHref={backHref}>
+          {canDelete && (
+            <ProducerDeleteDialog onDone={onDeleted} producer={producer} />
+          )}
+        </DetailFooter>
       </div>
     </>
   );
