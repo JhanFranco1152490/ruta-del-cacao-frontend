@@ -1,5 +1,6 @@
 'use client';
 
+import { DateRangeFilter } from '@/components/date-range-filter';
 import { FilterRow } from '@/components/filter-row';
 import { SearchSelect } from '@/components/search-select';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -116,32 +117,15 @@ function ClosedFilters({ screen }: { screen: QualityScreenState }) {
           </option>
         ))}
       </SelectField>
-      <div className="flex w-full items-start gap-2 sm:w-auto">
-        <TextField
-          className="h-10 text-sm"
-          error={filters.periodError ?? undefined}
-          hideLabel
-          label="Cerrados desde"
-          onChange={(event) => void filters.setFrom(event.target.value)}
-          title="Cerrados desde"
-          type="date"
-          value={from ?? ''}
-          wrapperClassName="min-w-0 flex-1 sm:w-40 sm:flex-none"
-        />
-        <span aria-hidden="true" className="pt-2">
-          –
-        </span>
-        <TextField
-          className="h-10 text-sm"
-          hideLabel
-          label="Cerrados hasta"
-          onChange={(event) => void filters.setTo(event.target.value)}
-          title="Cerrados hasta"
-          type="date"
-          value={to ?? ''}
-          wrapperClassName="min-w-0 flex-1 sm:w-40 sm:flex-none"
-        />
-      </div>
+      <DateRangeFilter
+        error={filters.periodError}
+        from={from}
+        fromLabel="Cerrados desde"
+        onFrom={(date) => void filters.setFrom(date)}
+        onTo={(date) => void filters.setTo(date)}
+        to={to}
+        toLabel="Cerrados hasta"
+      />
     </>
   );
 }

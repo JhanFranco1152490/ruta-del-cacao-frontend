@@ -153,10 +153,11 @@ src/
     cargar …»), `mapPlaceholder` (el mapa mientras carga o si no cargó), `LotViewLink` (el ojo a la ficha de un
     lote, que con `disabledReason` queda deshabilitado y dice por qué);
   - filtros: `DateRangeFilter` (las dos fechas de un periodo en una fila de filtros, de 40 px, con el
-    error del periodo debajo de la primera), `chosenOption` (la opción de un filtro puesto que no
-    está entre las ofrecidas, para mostrarla igual) y `SegmentedControl` con `value={null}` cuando lo
-    elegido no es ninguna de sus opciones (un periodo escrito a mano). Hoy los usa Reportes; Calidad,
-    Sanidad, Lotes y Cosechas siguen con su copia hasta un PR aparte;
+    error del periodo debajo de la primera; Lotes escribe sus dos fechas aparte porque van tras «Más
+    filtros» con la etiqueta a la vista), `chosenOption` (la opción de un filtro puesto que no
+    está entre las ofrecidas, para mostrarla igual), `FLUID_FILTER_CLASS` (un filtro que reparte la
+    fila con los demás) y `SegmentedControl` con `value={null}` cuando lo elegido no es ninguna de sus
+    opciones (un periodo escrito a mano);
   - API: `apiPath` (ruta con su consulta, sin los vacíos) e `isNotFound` (404);
   - cola sin conexión: `rejectionConflict` y `VALIDATION_ERROR_CODE` en `lib/offline/adapters.ts`.
 - **Un dominio no importa de la carpeta de otro.** Cuando una pantalla junta dos (el detalle de
