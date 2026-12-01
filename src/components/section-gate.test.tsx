@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { Sprout } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { NAV_ITEMS } from '@/config/navigation';
 import { queryKeys } from '@/lib/api/query-keys';
 import { PERMISSIONS } from '@/lib/permissions';
 import { buildSession } from '@/test/factories';
@@ -38,12 +39,16 @@ const items: NavItem[] = [
   },
 ];
 
-function renderAt(path: string, permissions: string[]) {
+function renderAt(
+  path: string,
+  permissions: string[],
+  sections: readonly NavItem[] = items,
+) {
   pathname = path;
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(queryKeys.session(), buildSession({ permissions }));
   return renderWithProviders(
-    <SectionGate items={items}>
+    <SectionGate items={sections}>
       <p>Contenido</p>
     </SectionGate>,
     { queryClient },
@@ -105,5 +110,42 @@ describe('SectionGate', () => {
     renderAt('/panel', []);
 
     expect(screen.getByText('Contenido')).toBeInTheDocument();
+  });
+});
+
+// Con el registro real de secciones: cada pantalla que se usa en campo, o que guarda una copia en el
+// dispositivo, abre sin conexión y dice ella misma lo que no puede mostrar.
+describe('SectionGate with the app sections, without a connection', () => {
+  const everyPermission = Object.values(PERMISSIONS);
+
+  it.each([
+    '/actividades/realizar',
+    '/sanidad',
+    '/sanidad/monitoreo',
+    '/cosechas/registrar',
+    '/lotes/detalle',
+    '/fermentacion/volteo',
+    '/secado/bitacora',
+  ])('opens %s', (path) => {
+    offline();
+    renderAt(path, everyPermission, NAV_ITEMS);
+
+    expect(screen.getByText('Contenido')).toBeInTheDocument();
+  });
+
+  it.each([
+    '/productores',
+    '/productores/nuevo',
+    '/lotes',
+    '/reportes',
+    '/usuarios',
+    '/roles',
+  ])('says %s needs a connection', (path) => {
+    offline();
+    renderAt(path, everyPermission, NAV_ITEMS);
+
+    expect(
+      screen.getByText('Esta sección necesita conexión'),
+    ).toBeInTheDocument();
   });
 });
