@@ -39,5 +39,8 @@ export type NavItem = {
   // Sección de oficina: sus datos solo están en el servidor, así que sin conexión avisa en vez
   // de fallar.
   needsConnection?: boolean;
+  // Las rutas de una sección de oficina que sí abren sin conexión (una captura de campo o una ficha
+  // con copia en el dispositivo): cada una dice ella misma lo que no puede mostrar.
+  offlineRoutes?: readonly string[];
   children?: readonly NavChild[];
 };

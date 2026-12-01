@@ -56,8 +56,11 @@ vive en `AGENTS.md` del workspace, si lo tienes al lado)
   `src/app/serwist/[path]/route.ts`): guarda los archivos de cada build con su versión y el HTML
   de las pantallas de `src/config/offline-routes.ts`, y nunca guarda nada de otro origen (API,
   teselas). Una pantalla de captura nueva **no lleva parámetros en la ruta** (`/x/editar?id=`,
-  no `/x/[id]/editar`) y se suma a esa lista; si no, no abre sin conexión. La sesión entra con la
-  copia del dispositivo (`lib/offline/session-snapshot.ts`) cuando el servidor no responde,
+  no `/x/[id]/editar`) y se suma a esa lista; si no, no abre sin conexión. Además, una sección del
+  menú con `needsConnection` (`config/navigation.ts`) bloquea sin red **todas sus rutas**: una
+  captura o una ficha con copia que cuelgue de ella va en su `offlineRoutes`, y se suma al caso de
+  `section-gate.test.tsx` que usa el registro real (la prueba de la pantalla sola no lo ve). La
+  sesión entra con la copia del dispositivo (`lib/offline/session-snapshot.ts`) cuando el servidor no responde,
   dentro de la ventana de 7 días. **Cerrar sesión siempre se puede, también sin red:** si el servidor
   no responde, `useLogout` cierra en el dispositivo (borra la copia de la sesión y las lecturas, no
   la cola) y deja la marca de `lib/offline/pending-logout.ts`. Con la marca puesta, `fetchSession` y

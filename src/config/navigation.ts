@@ -74,16 +74,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: CalendarDays,
     permission: PERMISSIONS.ACTIVITIES_VIEW,
   },
-  // El historial de los monitoreos con sus filtros. Desde la tarjeta de una parcela se abre ya
-  // filtrado por ella y, con una copia guardada, también sin conexión; la entrada del menú pide
-  // conexión porque lo primero que muestra es la lista completa.
+  // Lo pendiente y el historial de monitoreos y controles. Abre sin conexión: el monitoreo se
+  // registra en campo y las dos pestañas muestran la copia del dispositivo, o dicen que la necesitan.
   {
     href: '/sanidad',
     label: 'Sanidad',
     group: 'agriculture',
     icon: ShieldPlus,
     permission: PERMISSIONS.ACTIVITIES_VIEW,
-    needsConnection: true,
   },
   // Cosechas y lotes van juntas, después de las labores: es el orden del cacao.
   {
@@ -100,6 +98,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: Package,
     permission: PERMISSIONS.LOTS_VIEW,
     needsConnection: true,
+    // La ficha de un lote que está en la copia de una lista de poscosecha se arma con ella.
+    offlineRoutes: ['/lotes/detalle'],
   },
   // Después de los lotes sigue su proceso. Se consulta sin conexión, con la copia del dispositivo.
   {
