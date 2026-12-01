@@ -4,3 +4,8 @@ allowBuilds:
   msw: false
   sharp: true
   unrs-resolver: false
+
+overrides:
+  # Una sola versión: con dos, `serwist` se instala dos veces y el Service Worker pierde la pantalla
+  # sin conexión (ver su prueba en src/config).
+  browserslist: ^4.29.6
