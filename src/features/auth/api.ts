@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { POLICY_VERSION } from '@/config/privacy';
 import { apiFetch } from '@/lib/api/client';
 import { isNetworkFailure } from '@/lib/api/errors';
 import { postLogout } from '@/lib/api/logout';
@@ -92,6 +93,31 @@ export function useLogout() {
         void clearSessionSnapshot(session.user.id);
       }
       queryClient.clear();
+    },
+  });
+}
+
+export const postPolicyAcceptance = () =>
+  apiFetch<void>('/api/auth/privacy-policy/acceptance', {
+    method: 'POST',
+    body: { version: POLICY_VERSION },
+  });
+
+// La respuesta no trae cuerpo: se anota en la sesión que ya se tenía, para que la pantalla de
+// aceptación se cierre sin esperar otra lectura.
+export function useAcceptPolicy() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: postPolicyAcceptance,
+    onSuccess: () => {
+      queryClient.setQueryData<Session>(
+        queryKeys.session(),
+        (session) =>
+          session && {
+            ...session,
+            user: { ...session.user, policy_accepted: true },
+          },
+      );
     },
   });
 }

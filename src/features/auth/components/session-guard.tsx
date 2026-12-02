@@ -9,6 +9,7 @@ import { isUnauthorized } from '@/lib/api/errors';
 import { hasPendingLogout } from '@/lib/offline/pending-logout';
 
 import { useSession } from '../api';
+import { PolicyGate } from './policy-gate';
 import { SignedOutOffline } from './signed-out-offline';
 
 // Protege todo lo que vive bajo (app): comprueba la sesión al entrar y cada vez que se
@@ -64,5 +65,10 @@ export function SessionGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  return children;
+  return (
+    <>
+      {children}
+      <PolicyGate />
+    </>
+  );
 }

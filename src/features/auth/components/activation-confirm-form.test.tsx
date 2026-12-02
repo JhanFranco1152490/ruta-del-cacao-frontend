@@ -8,6 +8,8 @@ import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { ActivationConfirmForm } from './activation-confirm-form';
 
+const CONSENT = 'Leí y acepto la política de tratamiento de datos personales';
+
 async function submit() {
   const user = userEvent.setup();
   await user.type(
@@ -18,6 +20,7 @@ async function submit() {
     screen.getByLabelText('Confirma tu nueva contraseña'),
     'Una frase segura',
   );
+  await user.click(screen.getByRole('checkbox', { name: CONSENT }));
   await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
 }
 
@@ -37,6 +40,74 @@ describe('ActivationConfirmForm', () => {
     expect(
       await screen.findByText('Las contraseñas no coinciden.'),
     ).toBeInTheDocument();
+  });
+
+  it('does not activate without accepting the policy', async () => {
+    let calls = 0;
+    server.use(
+      http.post(apiUrl('/api/auth/activation/confirm'), () => {
+        calls++;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderWithProviders(<ActivationConfirmForm uid="u" token="t" />);
+    const user = userEvent.setup();
+    await user.type(
+      screen.getByLabelText('Nueva contraseña'),
+      'Una frase segura',
+    );
+    await user.type(
+      screen.getByLabelText('Confirma tu nueva contraseña'),
+      'Una frase segura',
+    );
+    expect(screen.getByRole('checkbox', { name: CONSENT })).not.toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
+
+    expect(
+      await screen.findByText('Marca la casilla para activar tu cuenta.'),
+    ).toBeInTheDocument();
+    expect(calls).toBe(0);
+  });
+
+  it('sends the version of the policy that was accepted', async () => {
+    let body: unknown;
+    server.use(
+      http.post(apiUrl('/api/auth/activation/confirm'), async ({ request }) => {
+        body = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderWithProviders(<ActivationConfirmForm uid="u" token="t" />);
+
+    await submit();
+
+    await screen.findByText(
+      'Tu cuenta fue activada. Ya puedes iniciar sesión.',
+    );
+    expect(body).toEqual({
+      uid: 'u',
+      token: 't',
+      new_password: 'Una frase segura',
+      new_password_confirmation: 'Una frase segura',
+      accepted_policy_version: '1.0',
+    });
+  });
+
+  it('keeps the link usable and asks to reload when the policy changed', async () => {
+    server.use(
+      http.post(apiUrl('/api/auth/activation/confirm'), () =>
+        apiError(409, 'policy_version_outdated'),
+      ),
+    );
+    renderWithProviders(<ActivationConfirmForm uid="u" token="t" />);
+
+    await submit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'La política cambió. Recarga la página',
+    );
+    expect(screen.getByLabelText('Nueva contraseña')).toBeInTheDocument();
   });
 
   it('sends only one activation while waiting, even if submitted again', async () => {
@@ -128,6 +199,7 @@ describe('ActivationConfirmForm', () => {
       token: 't',
       new_password: 'Una frase segura',
       new_password_confirmation: 'Una frase segura',
+      accepted_policy_version: '1.0',
     });
     expect(
       screen.getByRole('link', { name: 'Ir al inicio de sesión' }),

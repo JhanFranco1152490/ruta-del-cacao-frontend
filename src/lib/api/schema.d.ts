@@ -325,6 +325,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/privacy-policy/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_privacy_policy_acceptance_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/profile": {
         parameters: {
             query?: never;
@@ -2211,6 +2227,7 @@ export interface components {
             new_password_confirmation: string;
             uid: string;
             token: string;
+            accepted_policy_version: string;
         };
         ActivationEmailSent: {
             activation_email_sent: boolean;
@@ -2589,6 +2606,7 @@ export interface components {
             email?: string | null;
             /** Format: uuid */
             producer_id?: string;
+            data_authorization: boolean;
         };
         BuyerList: {
             results: components["schemas"]["Buyer"][];
@@ -5048,6 +5066,9 @@ export interface components {
             /** Format: decimal */
             suggested_measured_area_hectares?: string | null;
         };
+        PolicyAcceptanceRequest: {
+            version: string;
+        };
         PostharvestFacility: {
             /** Format: uuid */
             readonly id: string;
@@ -5208,6 +5229,19 @@ export interface components {
             /** Format: uuid */
             existing_producer_id?: string;
         };
+        ProducerCreateRequest: {
+            document_type: components["schemas"]["DocumentTypeEnum"];
+            identity_document: string;
+            first_name: string;
+            last_name: string;
+            phone?: (string) | null;
+            /** Format: email */
+            email: string;
+            municipality_code: string;
+            /** Format: date */
+            joined_on: string;
+            data_authorization: boolean;
+        };
         ProducerDetail: {
             /** Format: uuid */
             readonly id: string;
@@ -5291,18 +5325,6 @@ export interface components {
             discard_pct: string | null;
             lots_classified: number;
             lots_discarded: number;
-        };
-        ProducerRequest: {
-            document_type: components["schemas"]["DocumentTypeEnum"];
-            identity_document: string;
-            first_name: string;
-            last_name: string;
-            phone?: (string) | null;
-            /** Format: email */
-            email: string;
-            municipality_code: string;
-            /** Format: date */
-            joined_on: string;
         };
         ProducerSales: {
             /** Format: decimal */
@@ -5789,6 +5811,8 @@ export interface components {
             readonly is_superuser: boolean;
             readonly farms: components["schemas"]["AccountFarm"][];
             readonly all_farms: boolean;
+            readonly policy_accepted: boolean;
+            readonly policy_version: string;
         };
         /**
          * @description * `none` - A plena exposición
@@ -7451,6 +7475,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -7672,6 +7704,60 @@ export interface operations {
                 };
             };
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    auth_privacy_policy_acceptance_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyAcceptanceRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12846,7 +12932,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProducerRequest"];
+                "application/json": components["schemas"]["ProducerCreateRequest"];
             };
         };
         responses: {
