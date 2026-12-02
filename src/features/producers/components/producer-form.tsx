@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Breadcrumb } from '@/components/breadcrumb';
+import { DataAuthorizationField } from '@/components/data-authorization-field';
 import { MunicipalitySelectField } from '@/components/municipality-select-field';
 import { DigitsField } from '@/components/digits-field';
 import { FormSection } from '@/components/form-section';
@@ -168,6 +169,14 @@ export function ProducerForm({
               />
             </div>
           </FormSection>
+
+          {!producer && (
+            <DataAuthorizationField
+              control={control}
+              disabled={isSaving}
+              name="data_authorization"
+            />
+          )}
 
           {generalError && <FormMessage>{generalError}</FormMessage>}
 

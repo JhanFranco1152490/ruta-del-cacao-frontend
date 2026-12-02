@@ -23,6 +23,8 @@ const PRODUCERS = apiUrl('/api/producers');
 const PRODUCER = apiUrl('/api/producers/p1');
 const MUNICIPALITIES = apiUrl('/api/catalogs/municipalities');
 const GENERIC_DETAIL = 'Los datos enviados no son válidos.';
+const AUTHORIZATION =
+  'El titular autorizó el tratamiento de sus datos según la política';
 
 let bodies: unknown[] = [];
 
@@ -58,6 +60,7 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
   fireEvent.change(screen.getByLabelText('Fecha de vinculación'), {
     target: { value: '2026-03-15' },
   });
+  await user.click(screen.getByRole('checkbox', { name: AUTHORIZATION }));
 }
 
 const submitCreate = (user: ReturnType<typeof userEvent.setup>) =>
@@ -203,8 +206,39 @@ describe('ProducerForm', () => {
         email: 'ana.prueba@example.com',
         municipality_code: '54518',
         joined_on: '2026-03-15',
+        data_authorization: true,
       },
     ]);
+  });
+
+  it('does not register without the authorization of the holder', async () => {
+    const user = userEvent.setup();
+    server.use(createHandler());
+    await renderForm();
+    await fillRequiredFields(user);
+    // La casilla queda marcada por el llenado: se desmarca.
+    await user.click(screen.getByRole('checkbox', { name: AUTHORIZATION }));
+
+    await submitCreate(user);
+
+    expect(
+      await screen.findByText(
+        'Marca la casilla: sin la autorización del titular no se puede registrar.',
+      ),
+    ).toBeInTheDocument();
+    expect(bodies).toEqual([]);
+  });
+
+  it('starts unchecked, and editing does not ask for it again', async () => {
+    const created = await renderForm();
+    expect(
+      screen.getByRole('checkbox', { name: AUTHORIZATION }),
+    ).not.toBeChecked();
+    created.unmount();
+
+    await renderForm(buildProducer());
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('requires an email to create the access account', async () => {

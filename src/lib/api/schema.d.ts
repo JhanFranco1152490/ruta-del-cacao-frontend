@@ -5229,19 +5229,6 @@ export interface components {
             /** Format: uuid */
             existing_producer_id?: string;
         };
-        ProducerCreateRequest: {
-            document_type: components["schemas"]["DocumentTypeEnum"];
-            identity_document: string;
-            first_name: string;
-            last_name: string;
-            phone?: (string) | null;
-            /** Format: email */
-            email: string;
-            municipality_code: string;
-            /** Format: date */
-            joined_on: string;
-            data_authorization: boolean;
-        };
         ProducerDetail: {
             /** Format: uuid */
             readonly id: string;
@@ -5325,6 +5312,19 @@ export interface components {
             discard_pct: string | null;
             lots_classified: number;
             lots_discarded: number;
+        };
+        ProducerRequest: {
+            document_type: components["schemas"]["DocumentTypeEnum"];
+            identity_document: string;
+            first_name: string;
+            last_name: string;
+            phone?: (string) | null;
+            /** Format: email */
+            email: string;
+            municipality_code: string;
+            /** Format: date */
+            joined_on: string;
+            data_authorization: boolean;
         };
         ProducerSales: {
             /** Format: decimal */
@@ -12932,7 +12932,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProducerCreateRequest"];
+                "application/json": components["schemas"]["ProducerRequest"];
             };
         };
         responses: {
