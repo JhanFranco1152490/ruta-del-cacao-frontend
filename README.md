@@ -6,6 +6,21 @@ las reglas de trabajo están en `AGENTS.md`.
 
 ## Qué hace hoy
 
+### Sprint 4 (11/11 – 30/11/2026)
+
+- **Indicadores:** el panel del productor (producción por parcela y por mes, calidad, también por
+  variedad, existencias y ventas) y el de la asociación, por finca y por productor, con gráficos
+  propios y periodos de 3, 6 y 12 meses.
+- **Reportes:** producción, calidad, inventario, comercialización y trazabilidad del productor, y los
+  de la asociación por finca; se descargan en PDF, Excel o CSV.
+- **Historia de un lote:** su recorrido de la cosecha a la venta en una línea de tiempo, y la lista de
+  lotes filtrada por finca o parcela.
+- **Código QR y trazabilidad pública:** el QR de un lote clasificado se descarga en PNG o SVG; quien lo
+  escanea ve, sin cuenta, el origen, las fechas del proceso y la calidad. Nunca precios, compradores
+  ni personas.
+- **Bitácora de cambios:** quién cambió qué y cuándo en la unidad productiva, con el valor anterior y
+  el nuevo, filtrable por persona, tipo de registro y periodo. Solo la ve el Productor.
+
 ### Sprint 3 (26/10 – 10/11/2026)
 
 - **Fermentación y secado:** listas de trabajo del día con la línea de tiempo de cada lote, volteos y
@@ -143,7 +158,9 @@ dispositivo y se envía solo al volver la red.
   servidor rechaza uno, cae en la bandeja del dispositivo con el motivo, y se puede **Corregir** o
   **Descartar**. Los pendientes se conservan al cerrar sesión.
 - **Sin conexión no se puede:** ver los mapas base (los polígonos y el GPS sí); abrir Productores,
-  Usuarios, Roles ni Variedades; activar, desactivar o eliminar; ver el historial de una ficha;
+  Usuarios, Roles ni Variedades; abrir la lista de Lotes, la historia de un lote, Indicadores,
+  Reportes, la Bitácora de cambios ni la página pública de un QR; activar, desactivar o eliminar; ver
+  el historial de una ficha;
   programar, reprogramar o eliminar actividades; registrar o editar insumos, cajones y marquesinas;
   "Mi cuenta" ni cambiar la contraseña; ni abrir una finca o parcela que nunca se abrió con red.
   **Guardar** se deshabilita tras 7 días sin que el servidor confirme la sesión.
@@ -158,9 +175,10 @@ cuentas públicas: el **Administrador de la asociación**, un **Productor**, el 
 Esperanza**, un **Operario de El Mirador**, un **Encargado de calidad** y un **Comercializador**, cada
 una con un botón que llena el formulario. Existen para que quien evalúa la aplicación entre sin pedir
 una cuenta, y solo funcionan donde el backend corrió su comando `seed_demo_data`, que las crea con los
-mismos correos y contraseña. Los datos que las acompañan (productores, fincas, parcelas, fichas y, en
-La Esperanza, insumos, infraestructura, labores, monitoreos, cosechas, lotes en cada estado,
-compradores y ventas) son inventados.
+mismos correos y contraseña. Los datos que las acompañan (productores, fincas, parcelas y fichas;
+en La Esperanza, insumos, infraestructura, labores, monitoreos, cosechas, lotes en cada estado,
+compradores, ventas y varios meses de producción; y lo que usa el Operario en El Mirador) son
+inventados.
 
 Los correos y la contraseña están en `src/features/auth/components/demo-accounts.tsx`; si
 cambian en el backend, cambian ahí. El banner se retira (ese archivo y su uso en
