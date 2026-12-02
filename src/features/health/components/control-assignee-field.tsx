@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Controller, get, useFormContext } from 'react-hook-form';
 
 import { CAPTURE_FIELD_CLASS } from '@/components/capture-field-class';
@@ -16,8 +17,13 @@ export function ControlAssigneeField({
   name: string;
   disabled: boolean;
 }) {
-  const { control, formState } = useFormContext();
+  const { control, formState, getValues, setValue } = useFormContext();
   const { assignees } = useControlChoices();
+  // Con una sola persona a quien asignarlo y nadie elegido, se propone: no hay nada que decidir.
+  const onlyAssignee = assignees.length === 1 ? assignees[0].id : undefined;
+  useEffect(() => {
+    if (onlyAssignee && !getValues(name)) setValue(name, onlyAssignee);
+  }, [onlyAssignee, name, getValues, setValue]);
   const error = (
     get(formState.errors, name) as { message?: string } | undefined
   )?.message;

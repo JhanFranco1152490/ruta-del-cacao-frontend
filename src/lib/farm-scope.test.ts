@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   onlyFarmOf,
   effectiveScope,
+  ONE_FARM_MISSING,
   ONE_FARM_REQUIRED,
   SCOPE_CONFLICT,
   SCOPE_REQUIRED,
@@ -88,6 +89,7 @@ describe('el alcance que piden los roles', () => {
     expect(
       scopeProblem('one', { all_farms: false, farm_ids: ['a'] }),
     ).toBeNull();
+    expect(scopeProblem('one', none)).toBe(ONE_FARM_MISSING);
     expect(scopeProblem('all', none)).toBeNull();
     expect(scopeProblem('conflict', none)).toBe(SCOPE_CONFLICT);
   });

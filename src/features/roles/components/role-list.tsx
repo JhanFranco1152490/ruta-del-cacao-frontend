@@ -47,7 +47,11 @@ export function RoleList({
   return (
     <>
       <ListViewToolbar
-        count={`${list.data.count} roles encontrados`}
+        count={
+          list.data.count === 1
+            ? '1 rol encontrado'
+            : `${list.data.count} roles encontrados`
+        }
         view={filters.view}
         onViewChange={byProducer ? filters.setView : undefined}
         groups={collapse}

@@ -23,6 +23,7 @@ import { useNotifyAssignedCodes } from '@/hooks/use-notify-assigned-codes';
 import { useNotifyDeviations } from '@/hooks/use-notify-deviations';
 import { useNotifyRejected } from '@/hooks/use-notify-rejected';
 import { useRefreshAfterSync } from '@/hooks/use-refresh-after-sync';
+import { useSectionTitle } from '@/hooks/use-section-title';
 import { useSyncStatus } from '@/hooks/use-sync-status';
 import { fullName } from '@/lib/format/person-name';
 import { runOfflineBootstrap } from '@/lib/offline/bootstrap';
@@ -60,6 +61,7 @@ export function SessionShell({
     ownProducer: !!user?.producer_id,
   });
   useRefreshAfterSync();
+  useSectionTitle();
   useNotifyAfterSync();
   useNotifyAssignedCodes();
   useNotifyDeviations();

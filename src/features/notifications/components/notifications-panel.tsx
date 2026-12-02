@@ -50,7 +50,8 @@ export function NotificationsPanel({ onClose }: { onClose: () => void }) {
           Notificaciones
         </SheetTitle>
         <SheetDescription>
-          Los avisos de tus actividades y de los controles pendientes.
+          Los avisos de tus labores, de los controles pendientes y de la
+          fermentación y el secado de tus lotes.
         </SheetDescription>
       </SheetHeader>
       <PushNoticeCard place="panel" />

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -241,6 +241,43 @@ describe('el alcance al crear un empleado', () => {
       await screen.findByRole('heading', { name: /Prueba/ }),
     ).toBeVisible();
     expect(created[0]).toMatchObject({ farm_ids: ['farm-b'] });
+  });
+
+  it('con una sola finca, un rol de una sola finca la trae elegida', async () => {
+    server.use(
+      farmsHandler([esperanza]),
+      http.get(apiUrl('/api/roles'), () =>
+        HttpResponse.json(
+          buildPage([
+            role(foremanId, 'Capataz', [PERMISSIONS.ACTIVITIES_VIEW], 'one'),
+          ]),
+        ),
+      ),
+    );
+    const created = record('post', '/api/users', (body) =>
+      HttpResponse.json(
+        { ...account, ...body, activation_email_sent: true },
+        { status: 201 },
+      ),
+    );
+    open('?cuenta=nueva');
+    await fillEmployee();
+    await userEvent.click(
+      await screen.findByRole('checkbox', { name: 'Capataz' }),
+    );
+
+    const group = await screen.findByRole('group', {
+      name: 'Finca en la que trabaja',
+    });
+    await waitFor(async () =>
+      expect(
+        await within(group).findByRole('radio', { name: 'La Esperanza' }),
+      ).toBeChecked(),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await screen.findByRole('heading', { name: /Prueba/ });
+    expect(created[0]).toMatchObject({ farm_ids: ['farm-a'] });
   });
 
   it('un rol de siempre todas las fincas no deja elegir otra cosa', async () => {

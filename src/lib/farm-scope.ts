@@ -86,6 +86,8 @@ export function effectiveScope(
 export const SCOPE_REQUIRED =
   'Indica en qué fincas trabaja o marca todas las fincas.';
 export const ONE_FARM_REQUIRED = 'Estos roles piden exactamente una finca.';
+// Un rol de una sola finca no ofrece «todas»: el aviso no puede mandar a marcarlas.
+export const ONE_FARM_MISSING = 'Elige la finca en la que trabaja.';
 export const SCOPE_CONFLICT =
   'Estos roles piden alcances distintos: uno todas las fincas y otro una sola. Quita uno.';
 
@@ -96,7 +98,9 @@ export function scopeProblem(
 ): string | null {
   if (required === 'conflict') return SCOPE_CONFLICT;
   const { all_farms, farm_ids } = effectiveScope(required, scope);
-  if (!all_farms && farm_ids.length === 0) return SCOPE_REQUIRED;
+  if (!all_farms && farm_ids.length === 0) {
+    return required === 'one' ? ONE_FARM_MISSING : SCOPE_REQUIRED;
+  }
   if (required === 'one' && farm_ids.length !== 1) return ONE_FARM_REQUIRED;
   return null;
 }

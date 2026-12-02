@@ -70,9 +70,11 @@ export function ActivityFormFields({
   const isOther = useWatch({ control, name: 'activity_type' }) === 'other';
 
   // El responsable de la actividad que se edita no se ve en su lista hasta que llegan las
-  // opciones: al llegar, se vuelve a poner.
+  // opciones: al llegar, se vuelve a poner. Si solo hay una persona a quien asignarla y nadie está
+  // elegido, se propone: no hay nada que decidir.
   useEffect(() => {
-    setValue('assignee_id', getValues('assignee_id'));
+    const only = assignees.choices.length === 1 ? assignees.choices[0].id : '';
+    setValue('assignee_id', getValues('assignee_id') || only);
   }, [assignees.choices, getValues, setValue]);
 
   return (

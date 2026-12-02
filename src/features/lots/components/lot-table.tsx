@@ -60,7 +60,7 @@ export function LotTable({
           return (
             <TableRow key={lot.id}>
               {/* En celular el código deja sitio a los dos botones de arriba a la derecha. */}
-              <TableCell className="font-mono font-bold break-all whitespace-normal max-md:order-1 max-md:pr-20 max-md:text-base! max-md:text-foreground">
+              <TableCell className="font-mono font-bold break-all whitespace-normal max-md:order-1 max-md:pr-20 max-md:text-base! max-md:text-foreground md:break-normal">
                 {lot.code}
               </TableCell>
               <TableCell className="max-md:order-3 max-md:col-span-1! max-md:text-muted-foreground">
