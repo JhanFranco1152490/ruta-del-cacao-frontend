@@ -640,9 +640,21 @@ describe('MonitoringScreen', () => {
         await within(controlOf(1)).findByText('Indica qué hiciste'),
       ).toBeVisible();
       expect(within(controlOf(2)).getByText('Indica la fecha')).toBeVisible();
+    });
+
+    it('proposes the only person who works in the farm as the one in charge', async () => {
+      renderScreen();
+      await sheet();
+
+      await chooseControl(1, 'Programarlo para después');
+
       expect(
-        within(controlOf(2)).getByText('Elige el responsable'),
-      ).toBeVisible();
+        within(controlOf(1)).getByRole('combobox', { name: 'Responsable' }),
+      ).toHaveValue('Carlos Rincón');
+      await userEvent.click(await sheet());
+      expect(
+        within(controlOf(1)).queryByText('Elige el responsable'),
+      ).not.toBeInTheDocument();
     });
   });
 

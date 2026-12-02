@@ -17,7 +17,8 @@ export function qualitySummary(
       ? `Descartado · ${DISCARD_REASON_LABELS[quality.discard_reason]}`
       : 'Descartado';
   }
-  if (status === 'classified') {
+  // Un lote que ya está en bodega pasó por la clasificación: su resultado sigue siendo ese.
+  if (status === 'classified' || status === 'in_warehouse') {
     const parts = ['Clasificado'];
     if (quality.g1_kg) parts.push(`G1 ${kilos(quality.g1_kg)}`);
     if (quality.g2_kg) parts.push(`G2 ${kilos(quality.g2_kg)}`);

@@ -37,7 +37,8 @@ export function useWarehouseScreen() {
   const userId = needsProducer ? undefined : user?.id;
   const view = filters.view;
 
-  // Cada pestaña lee solo lo suyo; los totales siguen a las existencias en todas.
+  // Cada pestaña lee solo lo suyo, salvo los lotes por ingresar, que se leen siempre para contarlos en
+  // su pestaña; los totales siguen a las existencias en todas.
   const stock = useStock(
     view === 'existencias' ? userId : undefined,
     filters.stockFilters,
@@ -49,11 +50,7 @@ export function useWarehouseScreen() {
     filters.exitSummaryFilters,
     view === 'salidas',
   );
-  const pending = usePendingEntry(
-    userId,
-    filters.pendingFilters,
-    view === 'por-ingresar' && can.entry,
-  );
+  const pending = usePendingEntry(userId, filters.pendingFilters, can.entry);
   // Las bodegas dan las opciones del filtro de bodega (las de la finca elegida, o todas).
   const warehouses = useWarehouses(userId, filters.warehouseFilters);
   const farms = useFarmOptions(user?.id, producer ?? undefined, {
@@ -101,6 +98,8 @@ export function useWarehouseScreen() {
     stock,
     summary,
     pending,
+    // Cuántos lotes esperan ingreso, para decirlo en la pestaña aunque se mire otra.
+    pendingCount: pending.data?.data.count ?? 0,
     exits,
     exitSummary,
     warehouses,

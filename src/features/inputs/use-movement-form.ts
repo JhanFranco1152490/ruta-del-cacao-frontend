@@ -63,8 +63,9 @@ export function useMovementForm({
   const [id] = useState(() => crypto.randomUUID());
   // Una finca inactiva no recibe entradas ni conteos: no se ofrece.
   const activeFarms = farms.filter((choice) => choice.is_active);
+  const onlyFarm = activeFarms.length === 1 ? activeFarms[0].id : null;
   const [farmId, setFarmId] = useState(
-    activeFarms.some((choice) => choice.id === farm) ? farm : null,
+    activeFarms.some((choice) => choice.id === farm) ? farm : onlyFarm,
   );
   const [farmError, setFarmError] = useState<string>();
   const [general, setGeneral] = useState<string>();

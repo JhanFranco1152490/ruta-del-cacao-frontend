@@ -446,7 +446,10 @@ describe('the actions of a detection', () => {
       ),
     ).toBeVisible();
     expect(within(dialog).getByText('Indica qué hiciste')).toBeVisible();
-    expect(within(dialog).getByText('Elige el responsable')).toBeVisible();
+    // El único responsable de la finca llega propuesto: no queda nada por elegir.
+    expect(
+      within(dialog).queryByText('Elige el responsable'),
+    ).not.toBeInTheDocument();
   });
 
   it('decides that a requested detection needs no control, after confirming', async () => {

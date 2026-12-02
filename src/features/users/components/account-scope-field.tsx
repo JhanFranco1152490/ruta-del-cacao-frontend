@@ -1,5 +1,6 @@
 'use client';
 import { MapPin, TriangleAlert } from 'lucide-react';
+import { useEffect } from 'react';
 import { CheckboxField } from '@/components/checkbox-field';
 import { useSession } from '@/hooks/use-session';
 import { useFarmOptions } from '@/lib/api/farm-options';
@@ -96,6 +97,14 @@ export function AccountScopeField({
   const offerAll = required !== 'one' && (required === 'all' || canGiveAll);
   const offerSome = required !== 'all';
   const single = required === 'one';
+  // Con una sola finca y un rol que pide una, no hay nada que elegir: llega elegida.
+  const onlyFarm = listed.length === 1 ? listed[0].id : undefined;
+  const needsFarm = single && scope.farm_ids.length === 0;
+  useEffect(() => {
+    if (needsFarm && onlyFarm && !disabled) {
+      onChange({ all_farms: false, farm_ids: [onlyFarm] });
+    }
+  }, [needsFarm, onlyFarm, disabled, onChange]);
   const hint = farms.isError
     ? 'No fue posible cargar las fincas. Revisa tu conexión.'
     : farms.isSuccess && !listed.length

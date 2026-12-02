@@ -205,6 +205,14 @@ describe('WarehouseScreen', () => {
     ).toBeEnabled();
   });
 
+  it('counts the lots waiting to be stored in their tab, also from another tab', async () => {
+    renderScreen();
+
+    expect(
+      await screen.findByRole('button', { name: 'Por ingresar (1)' }),
+    ).toBeInTheDocument();
+  });
+
   it('says when there is nothing to store', async () => {
     server.use(pendingEntryHandler([]));
     renderScreen({ searchParams: '?vista=por-ingresar' });

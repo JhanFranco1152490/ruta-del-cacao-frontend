@@ -155,6 +155,17 @@ async function fillValidForm() {
 }
 
 describe('ActivityFormDialog', () => {
+  it('proposes the only account that can be in charge', async () => {
+    server.use(
+      activityAssigneesHandler([
+        buildAssignee({ id: 'me', full_name: 'Cuenta propia' }),
+      ]),
+    );
+    renderDialog();
+
+    await waitFor(() => expect(field('Responsable')).toHaveValue('me'));
+  });
+
   it('starts on the day it was opened from, when it comes from a day of the calendar', () => {
     renderDialog({ date: '2026-10-28' });
 
