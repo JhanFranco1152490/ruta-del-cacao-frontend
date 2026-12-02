@@ -89,6 +89,9 @@ export function HarvestRegisterScreen({
   const { plots } = sources;
   const usable = (id: string | null | undefined) =>
     plots.find((plot) => plot.id === id && !plot.disabled)?.id;
+  // Con una sola parcela donde cosechar no hay nada que elegir.
+  const usablePlots = plots.filter((plot) => !plot.disabled);
+  const onlyPlot = usablePlots.length === 1 ? usablePlots[0].id : undefined;
   const askedPlot = plotId ? plots.find(({ id }) => id === plotId) : undefined;
   const canCharacterize = hasPermission(user, PERMISSIONS.CROPS_CHARACTERIZE);
 
@@ -134,7 +137,7 @@ export function HarvestRegisterScreen({
         <HarvestCapture
           blockedMessage={sync.blockedMessage}
           doneHref={returnPath}
-          initialPlotId={usable(plotId) ?? usable(remembered) ?? ''}
+          initialPlotId={usable(plotId) ?? usable(remembered) ?? onlyPlot ?? ''}
           isOnline={sync.status.isOnline}
           onCorrected={() => finish('Cosecha corregida')}
           plots={plots}

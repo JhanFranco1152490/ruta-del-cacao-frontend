@@ -31,6 +31,14 @@ describe('qualitySummary', () => {
     );
   });
 
+  it('keeps saying the classification of a lot that is already in the warehouse', () => {
+    const quality = buildLotQuality({ g1_kg: '60.0', g2_kg: '30.0' });
+
+    expect(qualitySummary('in_warehouse', quality)).toBe(
+      'Clasificado · G1 60,0 kg · G2 30,0 kg',
+    );
+  });
+
   it('says the kilos of each grade and the discard of a classified lot', () => {
     const quality = buildLotQuality({
       g1_kg: '60.0',

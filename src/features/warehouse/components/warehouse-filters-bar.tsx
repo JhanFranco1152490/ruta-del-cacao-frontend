@@ -67,7 +67,10 @@ export function WarehouseFiltersBar({
           onChange={(next) => void filters.setView(next)}
           options={screen.views.map((value) => ({
             value,
-            label: VIEW_LABELS[value],
+            label:
+              value === 'por-ingresar' && screen.pendingCount > 0
+                ? `${VIEW_LABELS[value]} (${screen.pendingCount})`
+                : VIEW_LABELS[value],
           }))}
           value={view}
         />

@@ -284,6 +284,27 @@ describe('HarvestRegisterScreen', () => {
     expect(field('Variedad cosechada')).toHaveValue('ccn');
   });
 
+  it('opens with the only plot where it can harvest already chosen', async () => {
+    server.use(
+      plotsHandler([PLOTS[0], PLOTS[1]]),
+      characterizationsHandler([
+        characterization('pl1', [planting('ccn', 'CCN-51')]),
+      ]),
+    );
+    renderScreen();
+
+    await waitFor(async () =>
+      expect(await plotField()).toHaveValue('P05 · Lote del río'),
+    );
+    expect(field('Variedad cosechada')).toHaveValue('ccn');
+  });
+
+  it('does not choose a plot when there are several to harvest in', async () => {
+    renderScreen();
+
+    expect(await plotField()).toHaveValue('');
+  });
+
   it('explains, with a way to complete the characterization, a plot without plantings it came from', async () => {
     renderScreen({ plotId: 'pl2' });
 
