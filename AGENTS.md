@@ -107,7 +107,7 @@ src/
   features/<dominio>/  un dominio (hoy auth, producers, farms, plots, crops, inputs, activities,
                        health, notifications, harvests, lots, fermentation, drying, quality,
                        facilities, postharvest-parameters, buyers, sales, indicators,
-                       reports, audit-log, users y roles): api.ts, schemas.ts, hooks propios
+                       reports, audit-log, privacy, users y roles): api.ts, schemas.ts, hooks propios
                        y reglas puras en la raíz, y components/ (pantallas y piezas de ese dominio).
                        La raíz nunca importa de components/: un tipo o una regla que comparten
                        los dos vive en la raíz
@@ -993,7 +993,8 @@ src/
   de los hooks (`fetchProducers`, `fetchProducer`...) y reciben el `signal`; los hooks
   (`useProducers`, `useUpdateProducer`...) los envuelven con `useQuery`/`useMutation`. Las
   query keys salen solo de `lib/api/query-keys.ts`.
-- **Política de tratamiento de datos.** El texto está en `features/privacy/policy-content.ts` y su
+- **Política de tratamiento de datos.** El texto está en `features/privacy/policy-sections-*.ts`
+  (`policy-content.ts` los une) y su
   versión en `config/privacy.ts` (`POLICY_VERSION`): un cambio importante sube la versión aquí y en el
   backend, y se vuelve a pedir la aceptación.
   - La página `/politica-de-datos` es pública y se enlaza desde el acceso, el menú de cuenta y la
