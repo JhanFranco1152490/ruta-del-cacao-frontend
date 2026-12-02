@@ -40,6 +40,15 @@ const renderScreen = (token = TOKEN) =>
   renderWithProviders(<PublicTraceabilityScreen token={token} />);
 
 describe('PublicTraceabilityScreen', () => {
+  it('links the personal data policy at the foot of the page', async () => {
+    serve(() => HttpResponse.json(buildPublicTraceability()));
+    renderScreen();
+
+    expect(
+      await screen.findByRole('link', { name: 'Política de datos' }),
+    ).toHaveAttribute('href', '/politica-de-datos');
+  });
+
   it('presents the lot by its origin, its figures, its journey in order and its quality', async () => {
     serve(() => HttpResponse.json(buildPublicTraceability()));
     renderScreen();

@@ -35,6 +35,16 @@ describe('AuthShell', () => {
     );
   });
 
+  it('offers the personal data policy before signing in', () => {
+    renderShell();
+
+    expect(
+      screen.getByRole('link', {
+        name: 'Política de tratamiento de datos personales',
+      }),
+    ).toHaveAttribute('href', '/politica-de-datos');
+  });
+
   it('renders the title and the content', () => {
     renderShell();
 

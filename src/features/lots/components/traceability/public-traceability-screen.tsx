@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/error-state';
 import { LotQrTag } from '@/components/illustrations/lot-qr-tag';
 import { LoadingBlock } from '@/components/loading-block';
 import { pageContainerClass } from '@/components/page-container';
+import { PrivacyPolicyLink } from '@/components/privacy-policy-link';
 import { ASSOCIATION_NAME } from '@/config/association';
 
 import { usePublicLotTraceability } from '../../public-traceability';
@@ -37,6 +38,9 @@ export function PublicTraceabilityScreen({ token }: { token: string }) {
       <footer className="border-t bg-card px-4 py-4 text-center text-sm text-muted-foreground">
         <p className="font-bold text-foreground">{ASSOCIATION_NAME}</p>
         <p>Información registrada por el productor en Ruta del Cacao.</p>
+        <PrivacyPolicyLink className="inline-flex min-h-11 items-center">
+          Política de datos
+        </PrivacyPolicyLink>
       </footer>
     </>
   );
