@@ -23,7 +23,7 @@ export function PrivacyPolicyScreen({
       <header className="bg-selva text-crema">
         <Link
           href={HOME_PATH}
-          className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3"
+          className="mx-auto flex w-full max-w-4xl items-center gap-2 px-4 py-3 sm:px-8"
           aria-label="Ruta del Cacao, inicio"
         >
           <CacaoMark className="size-7 text-oro" />
