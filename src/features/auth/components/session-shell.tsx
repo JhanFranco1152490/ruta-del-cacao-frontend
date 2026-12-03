@@ -1,7 +1,6 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { AccountMenu } from '@/components/layout/account-menu';
@@ -15,7 +14,6 @@ import { SectionGate } from '@/components/section-gate';
 import type { QueueView } from '@/components/sync-tray/queue-view';
 import { SyncTray } from '@/components/sync-tray/sync-tray';
 import { NAV_ITEMS, visibleNavItems } from '@/config/navigation';
-import { HOME_PATH, SIGN_IN_PATH } from '@/config/routes';
 import { queryKeys } from '@/lib/api/query-keys';
 import { useQueueItems } from '@/hooks/use-queue-items';
 import { useNotifyAfterSync } from '@/hooks/use-notify-after-sync';
@@ -30,7 +28,8 @@ import { runOfflineBootstrap } from '@/lib/offline/bootstrap';
 import { recordLogin } from '@/lib/offline/session-clock';
 import { saveSessionSnapshot } from '@/lib/offline/session-snapshot';
 
-import { useLogout, useSession, useSessionConfirmed } from '../api';
+import { useSession, useSessionConfirmed } from '../api';
+import { useSignOut } from '../use-sign-out';
 import { AccountDialog } from './account-dialog';
 import { NoFarmNotice } from './no-farm-notice';
 
@@ -47,11 +46,10 @@ export function SessionShell({
   // Lo que otros dominios ponen en la cabecera (la campana), entre la bandeja y la cuenta.
   headerActions?: ReactNode;
 }) {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { data: user } = useSession();
   const confirmed = useSessionConfirmed();
-  const logout = useLogout();
+  const logout = useSignOut();
   const sidebar = useSidebarVisibility();
   const [accountOpen, setAccountOpen] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
@@ -128,16 +126,7 @@ export function SessionShell({
                 label={user && (fullName(user) || user.email)}
                 isLoggingOut={logout.isPending}
                 onOpenAccount={() => setAccountOpen(true)}
-                onLogout={() =>
-                  logout.mutate(undefined, {
-                    // El inicio de sesión no abre sin conexión: se va a la entrada, que sí, y la
-                    // guardia explica que la sesión quedó cerrada en el dispositivo.
-                    onSuccess: (closedOn) =>
-                      router.replace(
-                        closedOn === 'device' ? HOME_PATH : SIGN_IN_PATH,
-                      ),
-                  })
-                }
+                onLogout={logout.signOut}
               />
             </>
           }

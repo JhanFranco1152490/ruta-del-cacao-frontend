@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DATA_AUTHORIZATION_MISSING_MESSAGE } from '@/lib/data-authorization';
 import { DOCUMENT_TYPES } from '@/lib/document-types';
 import { todayInBogota } from '@/lib/format/dates';
 import {
@@ -36,6 +37,8 @@ export const producerFormSchema = z.object({
       (value) => value <= todayInBogota(),
       'La fecha no puede ser posterior a hoy.',
     ),
+  // Solo se pide al registrar; al editar no se muestra ni se envía.
+  data_authorization: z.boolean(),
 });
 
 export type ProducerFormValues = z.infer<typeof producerFormSchema>;
@@ -46,6 +49,9 @@ export const producerCreateFormSchema = producerFormSchema.extend({
     .trim()
     .min(1, 'Ingresa el correo para crear la cuenta de acceso.')
     .refine(isEmail, 'Ingresa un correo electrónico válido.'),
+  data_authorization: z
+    .boolean()
+    .refine((value) => value, DATA_AUTHORIZATION_MISSING_MESSAGE),
 });
 
 export const PRODUCER_FORM_FIELDS = Object.keys(producerFormSchema.shape);
@@ -59,6 +65,7 @@ export const emptyProducerForm: ProducerFormValues = {
   email: '',
   municipality_code: '',
   joined_on: '',
+  data_authorization: false,
 };
 
 export const toFormValues = (producer: Producer): ProducerFormValues => ({
@@ -70,6 +77,7 @@ export const toFormValues = (producer: Producer): ProducerFormValues => ({
   email: producer.email ?? '',
   municipality_code: producer.municipality_code,
   joined_on: producer.joined_on,
+  data_authorization: false,
 });
 
 export const toProducerRequest = (values: ProducerFormValues) => ({
@@ -88,4 +96,5 @@ export const toProducerCreateRequest = (
 ): ProducerRequest => ({
   ...toProducerRequest(values),
   email: values.email.trim().toLowerCase(),
+  data_authorization: values.data_authorization,
 });

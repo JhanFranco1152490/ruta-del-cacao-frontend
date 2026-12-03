@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { ConsentField } from '@/components/consent-field';
 import { FormMessage } from '@/components/form-message';
 import { PasswordField } from '@/components/password-field';
 import { SubmitButton } from '@/components/submit-button';
@@ -19,8 +20,10 @@ export type NewPasswordFormProps = {
   uid?: string;
   token?: string;
   confirm: (
-    body: components['schemas']['ActivationConfirmRequest'],
+    body: components['schemas']['PasswordResetConfirmRequest'],
   ) => Promise<void>;
+  // Una casilla obligatoria antes de enviar, sin marcar.
+  consent?: { label: string; missingMessage: string };
   submitLabel: string;
   invalidLinkMessage: string;
   successMessage: string;
@@ -36,6 +39,7 @@ export function NewPasswordForm({
   uid,
   token,
   confirm,
+  consent,
   submitLabel,
   invalidLinkMessage,
   successMessage,
@@ -49,6 +53,9 @@ export function NewPasswordForm({
   const [failure, setFailure] = useState('');
   const [isPending, setPending] = useState(false);
   const sending = useRef(false);
+  const [isAccepted, setAccepted] = useState(false);
+  const [wasSubmitted, setSubmitted] = useState(false);
+  const isConsentMissing = Boolean(consent) && !isAccepted;
   const {
     register,
     handleSubmit,
@@ -62,6 +69,7 @@ export function NewPasswordForm({
 
   const submit = async (values: ResetConfirmValues) => {
     if (!uid || !token || sending.current || isSuccess) return;
+    if (isConsentMissing) return;
     sending.current = true;
     setPending(true);
     setFailure('');
@@ -96,6 +104,7 @@ export function NewPasswordForm({
   return (
     <form
       onSubmit={(event) => {
+        setSubmitted(true);
         void handleSubmit(submit, () => setFailure(''))(event);
       }}
       noValidate
@@ -119,6 +128,18 @@ export function NewPasswordForm({
             error={errors.new_password_confirmation?.message}
             {...register('new_password_confirmation')}
           />
+          {consent && (
+            <ConsentField
+              label={consent.label}
+              checked={isAccepted}
+              onCheckedChange={setAccepted}
+              error={
+                wasSubmitted && isConsentMissing
+                  ? consent.missingMessage
+                  : undefined
+              }
+            />
+          )}
           <SubmitButton pending={isSubmitting || isPending}>
             {submitLabel}
           </SubmitButton>

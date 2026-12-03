@@ -1,18 +1,17 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Breadcrumb } from '@/components/breadcrumb';
+import { DataAuthorizationField } from '@/components/data-authorization-field';
 import { MunicipalitySelectField } from '@/components/municipality-select-field';
 import { DigitsField } from '@/components/digits-field';
 import { FormSection } from '@/components/form-section';
 import { PageHeader } from '@/components/page-header';
 import { SelectField } from '@/components/select-field';
 import { TextField } from '@/components/text-field';
-import { Button, buttonVariants } from '@/components/ui/button';
 import { DOCUMENT_TYPES } from '@/lib/document-types';
 import { PRODUCERS_PATH, producerPath } from '@/lib/paths/producers';
 
@@ -28,6 +27,7 @@ import { useReturnPath } from '@/hooks/use-return-path';
 import { useProducerSave } from '../use-producer-save';
 import { pageContainerClass } from '@/components/page-container';
 import { FormMessage } from '@/components/form-message';
+import { ProducerFormActions } from './producer-form-actions';
 
 export function ProducerForm({
   producer: initialProducer,
@@ -169,23 +169,21 @@ export function ProducerForm({
             </div>
           </FormSection>
 
+          {!producer && (
+            <DataAuthorizationField
+              control={control}
+              disabled={isSaving}
+              name="data_authorization"
+            />
+          )}
+
           {generalError && <FormMessage>{generalError}</FormMessage>}
 
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Link
-              className={buttonVariants({
-                variant: 'outline',
-                size: 'office',
-                className: 'border-input bg-card px-4',
-              })}
-              href={cancelPath}
-            >
-              Cancelar
-            </Link>
-            <Button className="h-11 px-6" disabled={isSaving} type="submit">
-              {isSaving ? 'Guardando…' : submitLabel}
-            </Button>
-          </div>
+          <ProducerFormActions
+            cancelPath={cancelPath}
+            isSaving={isSaving}
+            submitLabel={submitLabel}
+          />
         </div>
       </form>
     </div>

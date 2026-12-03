@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo } from 'react';
 import { type FieldErrors, useForm, useWatch } from 'react-hook-form';
 
+import { DataAuthorizationField } from '@/components/data-authorization-field';
 import { DuplicateNotice } from '@/components/duplicate-notice';
 import { FormDialog } from '@/components/form-dialog';
 import { InlineError } from '@/components/form-message';
@@ -55,7 +56,12 @@ export function BuyerFormDialog({
 }) {
   const askProducer = chooseProducer && !buyer;
   const form = useForm<BuyerFormInput, unknown, BuyerFormValues>({
-    resolver: zodResolver(buyerFormSchema({ needsProducer: askProducer })),
+    resolver: zodResolver(
+      buyerFormSchema({
+        needsProducer: askProducer,
+        needsAuthorization: !buyer,
+      }),
+    ),
     defaultValues: buyer
       ? toFormValues(buyer)
       : { ...emptyBuyerForm, producer_id: askProducer ? (producer ?? '') : '' },
@@ -159,6 +165,13 @@ export function BuyerFormDialog({
           )
         }
       />
+      {!buyer && (
+        <DataAuthorizationField
+          control={form.control}
+          disabled={isSaving}
+          name="data_authorization"
+        />
+      )}
     </FormDialog>
   );
 }

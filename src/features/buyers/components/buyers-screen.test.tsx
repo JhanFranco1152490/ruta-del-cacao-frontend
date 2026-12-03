@@ -223,6 +223,11 @@ describe('BuyersScreen', () => {
       'exporter',
     );
     await userEvent.click(
+      within(dialog).getByRole('checkbox', {
+        name: 'El titular autorizó el tratamiento de sus datos según la política',
+      }),
+    );
+    await userEvent.click(
       within(dialog).getByRole('button', { name: 'Guardar' }),
     );
 

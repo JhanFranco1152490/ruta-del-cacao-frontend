@@ -38,6 +38,7 @@ const newProducer = {
   email: 'ana@example.com',
   municipality_code: '54001',
   joined_on: '2026-03-15',
+  data_authorization: true,
 } as const;
 
 describe('producers api', () => {

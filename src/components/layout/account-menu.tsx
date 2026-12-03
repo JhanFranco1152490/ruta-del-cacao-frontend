@@ -1,7 +1,9 @@
 'use client';
 
-import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import Link from 'next/link';
 
+import { PRIVACY_LINK_PROPS } from '@/components/privacy-policy-link';
 import { Button } from '@/components/ui/button';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu';
 
@@ -34,6 +36,10 @@ export function AccountMenu({
       <MenuContent>
         <MenuItem onClick={onOpenAccount}>
           <UserRound aria-hidden="true" className="size-4" /> Mi cuenta
+        </MenuItem>
+        <MenuItem render={<Link {...PRIVACY_LINK_PROPS} />}>
+          <ShieldCheck aria-hidden="true" className="size-4" /> Política de
+          datos
         </MenuItem>
         <MenuItem onClick={onLogout} disabled={isLoggingOut}>
           <LogOut aria-hidden="true" className="size-4" /> Cerrar sesión

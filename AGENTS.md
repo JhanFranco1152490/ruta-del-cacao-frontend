@@ -94,7 +94,8 @@ src/
     (public)/          sin sesión y fuera del marco de la app (sin cabecera, menú, campana ni
                        bandeja): /trazabilidad/[token], la página que abre el código QR de un
                        lote. Lleva el código en la ruta y no en `?id=` porque no se abre sin
-                       conexión; no entra a `OFFLINE_PRECACHE_ROUTES`
+                       conexión; no entra a `OFFLINE_PRECACHE_ROUTES`. También
+                       /politica-de-datos, que sí entra (se tiene que poder leer sin conexión)
     (app)/             con sesión (lo garantiza SessionGuard en su layout): / (puerta de
                        entrada: lleva a la primera sección permitida), /productores,
                        /fincas, /actividades, /sanidad, /plagas-enfermedades, /cosechas, /lotes,
@@ -106,7 +107,7 @@ src/
   features/<dominio>/  un dominio (hoy auth, producers, farms, plots, crops, inputs, activities,
                        health, notifications, harvests, lots, fermentation, drying, quality,
                        facilities, postharvest-parameters, buyers, sales, indicators,
-                       reports, audit-log, users y roles): api.ts, schemas.ts, hooks propios
+                       reports, audit-log, privacy, users y roles): api.ts, schemas.ts, hooks propios
                        y reglas puras en la raíz, y components/ (pantallas y piezas de ese dominio).
                        La raíz nunca importa de components/: un tipo o una regla que comparten
                        los dos vive en la raíz
@@ -992,6 +993,23 @@ src/
   de los hooks (`fetchProducers`, `fetchProducer`...) y reciben el `signal`; los hooks
   (`useProducers`, `useUpdateProducer`...) los envuelven con `useQuery`/`useMutation`. Las
   query keys salen solo de `lib/api/query-keys.ts`.
+- **Política de tratamiento de datos.** El texto está en `features/privacy/policy-sections-*.ts`
+  (`policy-content.ts` los une) y su
+  versión en `config/privacy.ts` (`POLICY_VERSION`): un cambio importante sube la versión aquí y en el
+  backend, y se vuelve a pedir la aceptación.
+  - La página `/politica-de-datos` es pública y se enlaza desde el acceso, el menú de cuenta y la
+    trazabilidad, siempre en otra pestaña (`components/privacy-policy-link.tsx`) para no perder lo
+    escrito.
+  - Se acepta al activar la cuenta y, en una cuenta ya activa, en una pantalla completa que no se
+    cierra (`features/auth/components/policy-gate.tsx`): solo con el servidor respondiendo, y va al
+    lado de la app, sin desmontarla. Una sesión sin el dato `policy_accepted` cuenta como aceptada.
+  - El alta de un productor o de un comprador exige la casilla de autorización del titular
+    (`components/data-authorization-field.tsx`); editar no la muestra.
+  - Los datos de quien responde en cada instalación vienen de `NEXT_PUBLIC_ASSOCIATION_NAME`,
+    `NEXT_PUBLIC_ASSOCIATION_NIT`, `NEXT_PUBLIC_ASSOCIATION_ADDRESS`,
+    `NEXT_PUBLIC_ASSOCIATION_CITY`, `NEXT_PUBLIC_PRIVACY_EMAIL`, `NEXT_PUBLIC_PRIVACY_PHONE`,
+    `NEXT_PUBLIC_PRIVACY_EFFECTIVE_DATE` y, opcional, `NEXT_PUBLIC_PRIVACY_AREA`. Se incrustan al
+    compilar. Si falta una obligatoria, la página avisa que es una instalación de demostración.
 - **`NEXT_PUBLIC_ASSOCIATION_NAME`** es el nombre de la asociación que firma el pie de la página pública de
   trazabilidad; se incrusta al compilar y, sin valor, cae a un nombre genérico (no rompe el build). Debe
   estar definida en cada despliegue antes de imprimir QR reales.
