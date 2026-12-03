@@ -1050,7 +1050,7 @@ src/
   app con conexión, y cuando esta vuelve, se piden las lecturas de las pantallas de captura según lo
   que la cuenta puede registrar. Una captura nueva en campo suma ahí su consulta, exportada como
   `xQuery(...)` junto a su hook para que la clave y la copia sean las mismas. No aplica a la cuenta
-  técnica.
+  técnica ni mientras falte aceptar la política de datos.
 - **Cuándo se envía la cola** (`lib/offline/watch-sync.ts`): al abrir, al volver la red, con el
   aviso del Service Worker y cada minuto. Entre pestañas envía una a la vez (`navigator.locks`). Una
   respuesta que no es de la API se reintenta sin pasar por `parseConflict`, salvo el 413.

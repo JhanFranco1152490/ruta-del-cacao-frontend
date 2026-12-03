@@ -39,7 +39,8 @@ export async function warmFieldCopies(
   queryClient: QueryClient,
   user: SessionUser,
 ) {
-  if (user.is_superuser) return;
+  // Sin la política aceptada no se guarda nada en el dispositivo por adelantado.
+  if (user.is_superuser || user.policy_accepted === false) return;
   const can = (permission: Permission) => hasPermission(user, permission);
   const today = todayInBogota();
   const month = today.slice(0, 7);

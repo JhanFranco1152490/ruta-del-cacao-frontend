@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useHasConnection } from '@/hooks/use-has-connection';
@@ -23,13 +23,18 @@ beforeEach(() => {
   server.use(dryingsHandler([], requests));
 });
 
-function renderWarmup() {
+const session = (policy_accepted = true) =>
+  buildSession({
+    id: userId,
+    permissions: [PERMISSIONS.DRYING_LOG],
+    policy_accepted,
+  });
+
+function renderWarmup(accepted?: boolean) {
   const queryClient = createTestQueryClient();
-  queryClient.setQueryData(
-    queryKeys.session(),
-    buildSession({ id: userId, permissions: [PERMISSIONS.DRYING_LOG] }),
-  );
+  queryClient.setQueryData(queryKeys.session(), session(accepted));
   renderWithProviders(<FieldCopiesWarmup />, { queryClient });
+  return queryClient;
 }
 
 describe('FieldCopiesWarmup', () => {
@@ -50,5 +55,18 @@ describe('FieldCopiesWarmup', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     expect(requests).toHaveLength(0);
+  });
+
+  it('starts as soon as the data policy is accepted', async () => {
+    vi.mocked(useHasConnection).mockReturnValue(true);
+    const queryClient = renderWarmup(false);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(requests).toHaveLength(0);
+
+    act(() => {
+      queryClient.setQueryData(queryKeys.session(), session(true));
+    });
+
+    await waitFor(() => expect(requests).toHaveLength(1));
   });
 });

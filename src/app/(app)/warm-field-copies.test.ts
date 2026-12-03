@@ -145,6 +145,10 @@ describe('warmFieldCopies', () => {
         is_superuser: true,
       },
     ],
+    [
+      'an account that has not accepted the data policy yet',
+      { policy_accepted: false },
+    ],
   ])('asks for nothing for %s', async (_, overrides) => {
     await warmFieldCopies(createTestQueryClient(), worker(overrides));
 

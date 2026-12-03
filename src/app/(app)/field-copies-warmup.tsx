@@ -14,17 +14,18 @@ export function FieldCopiesWarmup() {
   const queryClient = useQueryClient();
   const { data: user } = useSession();
   const hasConnection = useHasConnection();
-  // La sesión se vuelve a leer a menudo: solo importa si cambia de persona.
+  // La sesión se vuelve a leer a menudo: solo importa si cambia de persona o si acepta la política.
   const latest = useRef(user);
   useEffect(() => {
     latest.current = user;
   }, [user]);
   const userId = user?.id;
+  const accepted = user?.policy_accepted;
 
   useEffect(() => {
     if (!userId || !hasConnection || !latest.current) return;
     void warmFieldCopies(queryClient, latest.current);
-  }, [userId, hasConnection, queryClient]);
+  }, [userId, accepted, hasConnection, queryClient]);
 
   return null;
 }
