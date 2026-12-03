@@ -189,7 +189,13 @@ cambian en el backend, cambian ahí. El banner se retira (ese archivo y su uso e
 | Variable              | Uso                                                                  |
 | --------------------- | -------------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL` | URL base del backend (sin barra final). Se incrusta al compilar.     |
-| `NEXT_PUBLIC_ASSOCIATION_NAME` | Nombre de la asociación en el pie de la página pública de trazabilidad. Se incrusta al compilar; sin valor, un nombre genérico. |
+| `NEXT_PUBLIC_ASSOCIATION_NAME` | Nombre de la asociación en el pie de la página pública de trazabilidad y en la política de datos. Se incrusta al compilar; sin valor, un nombre genérico. |
+| `NEXT_PUBLIC_ASSOCIATION_NIT`, `NEXT_PUBLIC_ASSOCIATION_ADDRESS`, `NEXT_PUBLIC_ASSOCIATION_CITY` | Identificación de quien responde por los datos personales, en la política de datos. |
+| `NEXT_PUBLIC_PRIVACY_EMAIL`, `NEXT_PUBLIC_PRIVACY_PHONE`, `NEXT_PUBLIC_PRIVACY_EFFECTIVE_DATE` | Canal para las solicitudes de los titulares y fecha de vigencia de la política. |
+| `NEXT_PUBLIC_PRIVACY_AREA` | Opcional: área que atiende las solicitudes. |
+
+Si falta alguna de las variables obligatorias de la política, su página avisa que la instalación es
+de demostración y no se deben registrar datos de personas reales.
 
 `NEXT_PUBLIC_API_URL` es **obligatoria en producción**: `pnpm build` falla si no está
 definida, para no publicar una app que apunte a `localhost`. Para comprobar el build en

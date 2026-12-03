@@ -34,6 +34,18 @@ describe('AccountMenu', () => {
     expect(onOpenAccount).toHaveBeenCalled();
   });
 
+  it('reaches the personal data policy from the account menu', async () => {
+    renderMenu();
+
+    await openMenu();
+    const item = await screen.findByRole('menuitem', {
+      name: 'Política de datos',
+    });
+
+    expect(item).toHaveAttribute('href', '/politica-de-datos');
+    expect(item).toHaveAttribute('target', '_blank');
+  });
+
   it('logs out from the menu', async () => {
     const { onLogout } = renderMenu();
 

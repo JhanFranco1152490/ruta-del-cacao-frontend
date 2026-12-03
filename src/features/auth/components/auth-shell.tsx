@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BotanicalVine } from '@/components/brand/botanical-vine';
 import { CacaoMark } from '@/components/brand/cacao-mark';
+import { PrivacyPolicyLink } from '@/components/privacy-policy-link';
 import { HOME_PATH } from '@/config/routes';
 
 type AuthShellProps = {
@@ -105,6 +106,7 @@ export function AuthShell({
           )}
           <div className="mt-5">{children}</div>
         </div>
+        <PrivacyPolicyLink className="mt-3 inline-flex min-h-11 items-center text-center text-sm" />
       </main>
     </div>
   );

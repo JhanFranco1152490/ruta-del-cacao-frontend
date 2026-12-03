@@ -18,6 +18,7 @@ const filled: BuyerFormValues = {
   contact_name: '   ',
   phone: '',
   email: ' Compras@Example.com ',
+  data_authorization: true,
 };
 
 describe('emptyBuyerForm', () => {
@@ -37,6 +38,7 @@ describe('toCreateRequest', () => {
       contact_name: null,
       phone: null,
       email: 'compras@example.com',
+      data_authorization: true,
     });
   });
 

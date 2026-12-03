@@ -190,6 +190,12 @@ describe('ResetConfirmForm', () => {
     ).toHaveAttribute('href', '/recuperar-contrasena');
   });
 
+  it('does not ask to accept the data policy again', () => {
+    renderWithProviders(<ResetConfirmForm {...link} />);
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
   it('validates the policy and the confirmation before updating', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ResetConfirmForm {...link} />);

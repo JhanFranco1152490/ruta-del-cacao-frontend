@@ -35,6 +35,7 @@ describe('writing a buyer', () => {
       identity_document: '900000001',
       buyer_type: 'chocolate_industry',
       phone: '3000000001',
+      data_authorization: true,
     } as const;
     await result.current.mutateAsync(body);
 

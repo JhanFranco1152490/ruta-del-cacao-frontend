@@ -40,6 +40,7 @@ export const OFFLINE_PRECACHE_ROUTES = [
   '/sanidad/monitoreo',
   '/usuarios',
   '/roles',
+  '/politica-de-datos',
   '/sin-conexion',
 ] as const;
 

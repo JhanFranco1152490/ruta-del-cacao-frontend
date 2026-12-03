@@ -46,6 +46,8 @@ export const buildSessionUser = (
   // El Productor alcanza todas sus fincas; un empleado, solo las suyas (`farms`).
   farms: [],
   all_farms: true,
+  policy_accepted: true,
+  policy_version: '1.0',
   ...overrides,
 });
 

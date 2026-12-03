@@ -26,6 +26,12 @@ const ceiba = buildBuyer({
   version: 3,
 });
 
+const AUTHORIZATION =
+  'El titular autorizó el tratamiento de sus datos según la política';
+
+const authorize = () =>
+  userEvent.click(screen.getByRole('checkbox', { name: AUTHORIZATION }));
+
 let bodies: unknown[];
 
 beforeEach(() => {
@@ -83,6 +89,7 @@ async function fillValid({
     'exporter',
   );
   await type('Teléfono', '3000000009');
+  await authorize();
 }
 
 const save = () =>
@@ -116,8 +123,29 @@ describe('BuyerFormDialog, registering', () => {
         contact_name: 'Persona de Ejemplo',
         phone: '3000000009',
         email: null,
+        data_authorization: true,
       },
     ]);
+  });
+
+  it('does not register without the authorization of the buyer', async () => {
+    server.use(csrfHandler, buyerWriteHandler('create', buildBuyer(), bodies));
+    renderDialog();
+    expect(
+      screen.getByRole('checkbox', { name: AUTHORIZATION }),
+    ).not.toBeChecked();
+    await fillValid();
+    // La casilla queda marcada por el llenado: se desmarca.
+    await authorize();
+
+    await save();
+
+    expect(
+      await screen.findByText(
+        'Marca la casilla: sin la autorización del titular no se puede registrar.',
+      ),
+    ).toBeInTheDocument();
+    expect(bodies).toEqual([]);
   });
 
   it('offers the five buyer types in the order of the user story, and NIT first', () => {
@@ -258,6 +286,7 @@ describe('BuyerFormDialog, registering', () => {
       'exporter',
     );
     await type('Correo', 'compras@example.com');
+    await authorize();
     await save();
 
     await waitFor(() =>
@@ -409,6 +438,12 @@ describe('BuyerFormDialog, editing', () => {
         expected_version: 4,
       },
     ]);
+  });
+
+  it('does not ask for the authorization again', () => {
+    renderDialog({ buyer: oriente });
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('closes without sending or announcing when nothing really changed', async () => {

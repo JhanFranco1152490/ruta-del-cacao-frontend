@@ -16,6 +16,7 @@ export const emptyBuyerForm: BuyerFormInput = {
   contact_name: '',
   phone: '',
   email: '',
+  data_authorization: false,
 };
 
 export const toFormValues = (buyer: Buyer): BuyerFormInput => ({
@@ -27,6 +28,7 @@ export const toFormValues = (buyer: Buyer): BuyerFormInput => ({
   contact_name: buyer.contact_name ?? '',
   phone: buyer.phone ?? '',
   email: buyer.email ?? '',
+  data_authorization: false,
 });
 
 // Lo que se guarda: sin espacios a los lados, los opcionales vacíos como null y el correo en
@@ -47,6 +49,7 @@ export const toCreateRequest = (
   values: BuyerFormValues,
 ): BuyerCreateRequest => ({
   ...toSavedFields(values),
+  data_authorization: values.data_authorization,
   ...(values.producer_id ? { producer_id: values.producer_id } : {}),
 });
 

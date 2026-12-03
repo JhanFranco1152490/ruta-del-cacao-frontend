@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DATA_AUTHORIZATION_MISSING_MESSAGE } from '@/lib/data-authorization';
 import { DOCUMENT_TYPES } from '@/lib/document-types';
 import {
   IDENTITY_DOCUMENT_MESSAGE,
@@ -49,8 +50,12 @@ const emailSchema = z
   );
 
 // `producer_id` solo lo llena la cuenta técnica, que no tiene un productor propio; para ella es
-// obligatorio. Las demás cuentas registran en el suyo y lo dejan vacío.
-export const buyerFormSchema = ({ needsProducer = false } = {}) =>
+// obligatorio. Las demás cuentas registran en el suyo y lo dejan vacío. La autorización del titular
+// solo se exige al registrar.
+export const buyerFormSchema = ({
+  needsProducer = false,
+  needsAuthorization = false,
+} = {}) =>
   z
     .object({
       producer_id: z.string(),
@@ -68,6 +73,12 @@ export const buyerFormSchema = ({ needsProducer = false } = {}) =>
       contact_name: contactNameSchema,
       phone: optionalPhoneSchema,
       email: emailSchema,
+      data_authorization: z
+        .boolean()
+        .refine(
+          (value) => value || !needsAuthorization,
+          DATA_AUTHORIZATION_MISSING_MESSAGE,
+        ),
     })
     .superRefine((values, context) => {
       if (needsProducer && !values.producer_id) {
@@ -102,4 +113,5 @@ export const BUYER_FORM_FIELDS = [
   'contact_name',
   'phone',
   'email',
+  'data_authorization',
 ] as const satisfies readonly (keyof BuyerFormInput)[];

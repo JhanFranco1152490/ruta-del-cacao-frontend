@@ -90,6 +90,10 @@ describe('OFFLINE_PRECACHE_ROUTES', () => {
     expect(OFFLINE_PRECACHE_ROUTES).not.toContain('/ventas/registrar');
   });
 
+  it('saves the personal data policy, which anyone may need to read without a connection', () => {
+    expect(OFFLINE_PRECACHE_ROUTES).toContain('/politica-de-datos');
+  });
+
   it('no longer saves the page of the retired section', () => {
     expect(OFFLINE_PRECACHE_ROUTES).not.toContain('/mi-productor');
   });
