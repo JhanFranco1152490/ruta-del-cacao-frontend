@@ -7,6 +7,7 @@ import { queryKeys } from '@/lib/api/query-keys';
 import { getOfflineDb } from '@/lib/offline/db';
 import { PERMISSIONS } from '@/lib/permissions';
 import {
+  buildDrying,
   buildFermentation,
   buildFermentationTurn,
   buildSession,
@@ -262,6 +263,28 @@ describe('FermentationSection', () => {
     expect(
       within(card).getByRole('button', { name: 'Eliminar el volteo 1' }),
     ).toBeDisabled();
+  });
+
+  // La ficha de un lote en secado se arma con la copia de secado, que no trae la fermentación.
+  it('says that the fermentation of a drying lot needs a connection instead of reading the drying copy', async () => {
+    const drying = buildDrying();
+    await getOfflineDb(userId).cache.put({
+      key: 'drying',
+      value: [{ ...drying, lot: { ...drying.lot, id: 'l1' } }],
+      fetchedAt: 1_760_000_000_000,
+    });
+    server.use(
+      http.get(apiUrl('/api/fermentation/l1'), () => HttpResponse.error()),
+    );
+    renderSection({ ...LOT, status: 'drying' });
+
+    expect(
+      await within(await section()).findByText(
+        'Ver la fermentación necesita conexión.',
+        {},
+        { timeout: 4000 },
+      ),
+    ).toBeInTheDocument();
   });
 
   it('deletes a turn after confirming, with the version it read', async () => {

@@ -2,8 +2,8 @@ import { getOfflineDb } from './db';
 import { isOrphaned } from './session-clock';
 import { processQueue } from './sync-queue';
 
-// Se corre al montar la app con una sesión válida, al volver la conexión y cuando el Service
-// Worker avisa que disparó una sincronización en segundo plano (ver session-shell.tsx).
+// Se corre al montar la app con una sesión válida y cada vez que lo pendiente puede salir (ver
+// watch-sync.ts).
 export async function runOfflineBootstrap(userId: string) {
   try {
     if (await isOrphaned(userId)) {

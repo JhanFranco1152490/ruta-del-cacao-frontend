@@ -155,19 +155,27 @@ export async function fetchHarvestCollectors(
 // Las cuentas que pueden recolectar, activas e inactivas: las inactivas siguen apareciendo en sus
 // cosechas, pero el formulario solo ofrece las activas. Con copia en el dispositivo, porque la
 // cosecha se registra en campo.
+export const harvestCollectorsQuery = (
+  userId: string | undefined,
+  producer: string | null,
+) =>
+  queryOptions({
+    queryKey: queryKeys.harvests.collectors(producer),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, collectorsCacheKey(producer), () =>
+        fetchHarvestCollectors({ producer }, signal),
+      ),
+    networkMode: 'offlineFirst',
+  });
+
 export const useHarvestCollectors = (
   userId: string | undefined,
   producer: string | null,
   { enabled = true } = {},
 ) =>
   useQuery({
-    queryKey: queryKeys.harvests.collectors(producer),
-    queryFn: ({ signal }) =>
-      readThroughCache(userId!, collectorsCacheKey(producer), () =>
-        fetchHarvestCollectors({ producer }, signal),
-      ),
+    ...harvestCollectorsQuery(userId, producer),
     enabled: enabled && !!userId,
-    networkMode: 'offlineFirst',
   });
 
 // El alta llega siempre desde la cola del dispositivo.

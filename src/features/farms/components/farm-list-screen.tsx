@@ -7,6 +7,7 @@ import { EditorLink } from '@/components/editor-link';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { FarmHills } from '@/components/illustrations/farm-hills';
+import { OfflineCopyNotice } from '@/components/offline-copy-notice';
 import { PageHeader } from '@/components/page-header';
 import { Pagination } from '@/components/pagination';
 import { buttonVariants } from '@/components/ui/button';
@@ -15,7 +16,7 @@ import { useMunicipalityName } from '@/lib/api/municipalities';
 import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 import { isPausedWithoutData } from '@/lib/offline/paused-read';
 
-import { PAGE_SIZE, useFarms } from '../api';
+import { PAGE_SIZE, useFarmDirectory, useFarms } from '../api';
 import {
   type FarmListItem,
   mergeFarmLists,
@@ -38,6 +39,10 @@ export function FarmListScreen() {
   const { data: user } = useSession();
   const filters = useFarmFilters();
   const list = useFarms(filters.query);
+  useFarmDirectory(filters.query.producer, {
+    enabled:
+      list.data?.savedAt === undefined && (list.data?.count ?? 0) > PAGE_SIZE,
+  });
   const local = useLocalFarms(user?.id);
   const municipalityName = useMunicipalityName();
   const canAdd = hasPermission(user, PERMISSIONS.FARMS_ADD);
@@ -132,6 +137,9 @@ export function FarmListScreen() {
             />
           )}
         </div>
+        {list.data?.savedAt !== undefined && (
+          <OfflineCopyNotice savedAt={list.data.savedAt} />
+        )}
         {serverUnreachable && (
           <p className="font-bold text-muted-foreground" role="status">
             Sin conexión: se muestran solo las fincas guardadas en este

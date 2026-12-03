@@ -141,13 +141,12 @@ export async function fetchPendingActivities(
 }
 
 // Las pendientes hasta 90 días después de `today` (yyyy-MM-dd), con copia en el dispositivo.
-export const usePendingActivities = (
+export const pendingActivitiesQuery = (
   userId: string | undefined,
   today: string,
   producer: string | null,
-  { enabled = true } = {},
 ) =>
-  useQuery({
+  queryOptions({
     queryKey: queryKeys.agriculturalActivities.pending(producer),
     queryFn: ({ signal }) =>
       readThroughCache(userId!, pendingCacheKey(producer), () =>
@@ -156,8 +155,18 @@ export const usePendingActivities = (
           signal,
         ),
       ),
-    enabled: enabled && !!userId,
     networkMode: 'offlineFirst',
+  });
+
+export const usePendingActivities = (
+  userId: string | undefined,
+  today: string,
+  producer: string | null,
+  { enabled = true } = {},
+) =>
+  useQuery({
+    ...pendingActivitiesQuery(userId, today, producer),
+    enabled: enabled && !!userId,
   });
 
 export const postActivity = (body: ActivityCreateRequest) =>

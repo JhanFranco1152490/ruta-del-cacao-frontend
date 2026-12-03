@@ -50,6 +50,26 @@ const apiError = (status: number, body: Record<string, unknown>) =>
   });
 
 describe('characterizationSyncAdapter.send', () => {
+  it('does not send what only the device tray needs', async () => {
+    let body: unknown;
+    server.use(
+      http.put(
+        apiUrl('/api/plot-characterizations/:plotId'),
+        async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json(buildCharacterization(), { status: 201 });
+        },
+      ),
+    );
+
+    await characterizationSyncAdapter.send({
+      ...item,
+      payload: { ...payload, context: { plotLabel: 'P05', farmId: 'f1' } },
+    });
+
+    expect(body).toEqual(payload);
+  });
+
   it('puts the whole characterization at the address of its plot', async () => {
     let received: { url: string; body: unknown } | undefined;
     server.use(

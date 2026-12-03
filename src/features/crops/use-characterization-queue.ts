@@ -9,6 +9,7 @@ import { discard, sendWhenOnline } from '@/lib/offline/sync-queue';
 
 import {
   characterizationQueueId,
+  type CharacterizationContext,
   enqueueCharacterization,
   getQueuedCharacterization,
   listFailedCharacterizationPlotIds,
@@ -87,6 +88,8 @@ type SaveInput = {
   fields: CharacterizationFormFields;
   // La ficha pendiente que se corrige, si la hay.
   queued?: QueuedCharacterization;
+  // De qué parcela es, para nombrarla en la bandeja.
+  context: CharacterizationContext;
   // La versión vigente: la que se leyó del servidor (null si no tenía ficha) o, al corregir un
   // `stale_version`, la que llegó con el error.
   expectedVersion: number | null;
@@ -98,12 +101,24 @@ export const useSaveCharacterization = () =>
   useQueueMutation(
     async (
       userId: string,
-      { plotId, fields, queued, expectedVersion }: SaveInput,
+      { plotId, fields, queued, context, expectedVersion }: SaveInput,
     ) => {
       if (queued) {
-        await resubmitCharacterization(userId, queued, fields, expectedVersion);
+        await resubmitCharacterization(
+          userId,
+          { ...queued, context },
+          fields,
+          expectedVersion,
+        );
       } else {
-        await enqueueCharacterization(userId, plotId, fields, expectedVersion);
+        await enqueueCharacterization(
+          userId,
+          plotId,
+          fields,
+          expectedVersion,
+          undefined,
+          context,
+        );
       }
       sendWhenOnline(userId);
     },

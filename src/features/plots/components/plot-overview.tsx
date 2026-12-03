@@ -10,6 +10,7 @@ import { PointsMapPanel } from '@/components/map/points-map-panel';
 import { Pagination } from '@/components/pagination';
 import { loadPointsMapProvider } from '@/config/map';
 import { useSession } from '@/hooks/use-session';
+import { endSentence } from '@/lib/format/sentence';
 import { formatDateTime } from '@/lib/format/dates';
 import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 import { LoadingBlock } from '@/components/loading-block';
@@ -110,8 +111,9 @@ export function PlotOverview({
       )}
       {overview.savedAt !== undefined && (
         <p className="text-sm font-bold text-muted-foreground" role="status">
-          Parcelas guardadas el{' '}
-          {formatDateTime(new Date(overview.savedAt).toISOString())}.
+          {endSentence(
+            `Parcelas guardadas el ${formatDateTime(new Date(overview.savedAt).toISOString())}`,
+          )}
         </p>
       )}
       <MapBesideList

@@ -13,6 +13,7 @@ import { useSession } from '@/hooks/use-session';
 import { isNotFound } from '@/lib/api/errors';
 import type { LotStatus } from '@/lib/lot-status';
 import { notify } from '@/lib/notify';
+import { isNeverLoaded } from '@/lib/offline/paused-read';
 import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 
 import { useDrying } from '../api';
@@ -110,7 +111,15 @@ export function DryingSection({
   }
   if (read.isError && isNotFound(read.error)) return null;
 
+  const neverLoaded = isNeverLoaded(read);
   const body = () => {
+    if (neverLoaded) {
+      return (
+        <p className="text-muted-foreground">
+          Ver el secado necesita conexión.
+        </p>
+      );
+    }
     if (read.isPending) {
       return <LoadingBlock label="Cargando el secado" shapes={['h-40']} />;
     }
@@ -161,7 +170,9 @@ export function DryingSection({
           ...pick,
           summary: read.data
             ? dryingSummary(read.data.data)
-            : 'Cargando el secado…',
+            : neverLoaded
+              ? 'Necesita conexión'
+              : 'Cargando el secado…',
         }
       }
       title="Secado"

@@ -44,6 +44,7 @@ export function PointsMapPanel({
 }) {
   const map = useMapProvider(loadProvider);
   const [baseLayer, setBaseLayer] = useState<BaseLayerKind>('map');
+  const [baseUnavailable, setBaseUnavailable] = useState(false);
   const own = useMapVisibility(hiddenOnMobile);
   const { visible, setVisible } = visibility ?? own;
   const [shownFocus, setShownFocus] = useState(focus);
@@ -71,14 +72,20 @@ export function PointsMapPanel({
           {visible ? (
             <MapFrame
               expandable
-              baseLayer={{ value: baseLayer, onChange: setBaseLayer }}
+              baseLayer={{
+                value: baseLayer,
+                onChange: (next) => {
+                  setBaseUnavailable(false);
+                  setBaseLayer(next);
+                },
+              }}
               className={heightClassName}
               onHide={() => setVisible(false)}
             >
               <Provider
                 baseLayer={baseLayer}
                 focus={focus}
-                onError={map.fail}
+                onError={() => setBaseUnavailable(true)}
                 onSelectShape={onSelectShape}
                 points={points}
                 shapes={shapes}
@@ -86,6 +93,15 @@ export function PointsMapPanel({
             </MapFrame>
           ) : (
             <MapHiddenBar onShow={() => setVisible(true)} summary={toolbar} />
+          )}
+          {visible && baseUnavailable && (
+            <p
+              className="text-sm font-bold text-muted-foreground"
+              role="status"
+            >
+              El mapa base no está disponible ahora. Los polígonos se siguen
+              viendo.
+            </p>
           )}
           {visible && points.length === 0 && shapes.length === 0 && (
             <p className="text-sm font-bold text-muted-foreground">

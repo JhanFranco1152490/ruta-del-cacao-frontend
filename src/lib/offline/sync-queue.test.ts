@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ApiError, UNEXPECTED_RESPONSE_CODE } from '@/lib/api/errors';
+
 import type { SyncAdapter } from './adapters';
 import { getOfflineDb, type QueueItem } from './db';
 import {
@@ -677,5 +679,106 @@ describe('onItemRejected', () => {
 
     const items = await getOfflineDb(userId).queue.toArray();
     expect(items.map((item) => item.status)).toEqual(['error', 'error']);
+  });
+});
+
+const nonApiResponse = (status: number) =>
+  new ApiError(status, {
+    detail: 'Respuesta inesperada',
+    code: UNEXPECTED_RESPONSE_CODE,
+    fields: {},
+  });
+
+const input = {
+  id: 'a1',
+  resource: 'farms',
+  operation: 'create' as const,
+  payload: {},
+};
+
+const rejectEverything = () => ({ code: 'rejected', message: 'Rechazado' });
+
+describe('a response that does not come from the API', () => {
+  // La página de error de un intermediario o de un portal cautivo no dice nada del registro.
+  it.each([200, 400, 403, 404, 502])(
+    'keeps the record to retry it later (%i)',
+    async (status) => {
+      const userId = randomUserId();
+      registerAdapter(
+        fakeAdapter({
+          send: vi.fn().mockRejectedValue(nonApiResponse(status)),
+          parseConflict: rejectEverything,
+        }),
+      );
+      await enqueue(userId, input);
+
+      await processQueue(userId);
+
+      expect(await getOfflineDb(userId).queue.get('a1')).toMatchObject({
+        status: 'pending',
+      });
+    },
+  );
+
+  it('rejects a record that is too large, which no retry would fix', async () => {
+    const userId = randomUserId();
+    registerAdapter(
+      fakeAdapter({
+        send: vi.fn().mockRejectedValue(nonApiResponse(413)),
+        parseConflict: rejectEverything,
+      }),
+    );
+    await enqueue(userId, input);
+
+    await processQueue(userId);
+
+    expect(await getOfflineDb(userId).queue.get('a1')).toMatchObject({
+      status: 'error',
+    });
+  });
+});
+
+describe('several tabs of the same account', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'locks');
+  });
+
+  it('waits for the tab that is sending before touching the queue', async () => {
+    const userId = randomUserId();
+    const send = vi.fn().mockResolvedValue(undefined);
+    registerAdapter(fakeAdapter({ send }));
+    await enqueue(userId, input);
+    // Otra pestaña lo está enviando y tiene el turno.
+    await getOfflineDb(userId).queue.update('a1', { status: 'syncing' });
+    let release = () => {};
+    const turn = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const request = vi.fn(async (_name: string, run: () => Promise<void>) => {
+      await turn;
+      await run();
+    });
+    Object.defineProperty(navigator, 'locks', {
+      value: { request },
+      configurable: true,
+    });
+
+    const processing = processQueue(userId);
+
+    expect(request).toHaveBeenCalledWith(
+      `offline-sync:${userId}`,
+      expect.any(Function),
+    );
+    expect(send).not.toHaveBeenCalled();
+    expect(await getOfflineDb(userId).queue.get('a1')).toMatchObject({
+      status: 'syncing',
+    });
+
+    // La otra pestaña terminó y retiró el registro.
+    await getOfflineDb(userId).queue.delete('a1');
+    release();
+    await processing;
+
+    expect(send).not.toHaveBeenCalled();
   });
 });

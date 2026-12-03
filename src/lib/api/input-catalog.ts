@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { readThroughCache } from '@/lib/offline/cached-read';
 import { apiPath } from '@/lib/api/path';
@@ -28,12 +28,11 @@ export async function fetchAgriculturalInputs(
 }
 
 // Con copia en el dispositivo, para consultar el catálogo y elegir insumos sin conexión.
-export const useAgriculturalInputs = (
+export const agriculturalInputsQuery = (
   userId: string | undefined,
   producer: string | null,
-  { enabled = true } = {},
 ) =>
-  useQuery({
+  queryOptions({
     queryKey: queryKeys.agriculturalInputs.list(producer),
     queryFn: ({ signal }) =>
       readThroughCache(
@@ -43,25 +42,42 @@ export const useAgriculturalInputs = (
           : 'agricultural-inputs',
         () => fetchAgriculturalInputs({ producer }, signal),
       ),
-    enabled: enabled && !!userId,
     networkMode: 'offlineFirst',
+  });
+
+export const useAgriculturalInputs = (
+  userId: string | undefined,
+  producer: string | null,
+  { enabled = true } = {},
+) =>
+  useQuery({
+    ...agriculturalInputsQuery(userId, producer),
+    enabled: enabled && !!userId,
   });
 
 // Los insumos que están en una finca, con copia en el dispositivo. Un empleado que trabaja en
 // varias fincas registra una labor con lo que hay en la finca de la parcela, no con lo de todas.
+export const farmInputsQuery = (
+  userId: string | undefined,
+  farmId: string | null,
+) =>
+  queryOptions({
+    queryKey: queryKeys.agriculturalInputs.farm(farmId ?? ''),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, `agricultural-inputs:farm:${farmId}`, () =>
+        fetchAgriculturalInputs({ producer: null, farm: farmId! }, signal),
+      ),
+    networkMode: 'offlineFirst',
+  });
+
 export const useFarmInputs = (
   userId: string | undefined,
   farmId: string | null,
   { enabled = true } = {},
 ) =>
   useQuery({
-    queryKey: queryKeys.agriculturalInputs.farm(farmId ?? ''),
-    queryFn: ({ signal }) =>
-      readThroughCache(userId!, `agricultural-inputs:farm:${farmId}`, () =>
-        fetchAgriculturalInputs({ producer: null, farm: farmId! }, signal),
-      ),
+    ...farmInputsQuery(userId, farmId),
     enabled: enabled && !!userId && !!farmId,
-    networkMode: 'offlineFirst',
   });
 
 // Solo vienen los insumos con movimientos: los demás no tienen existencias. Con `farm`, las de esa
@@ -78,16 +94,24 @@ export async function fetchInputStocks(
   return results;
 }
 
-export const useInputStocks = (
+export const inputStocksQuery = (
   userId: string | undefined,
   farmId: string | null,
 ) =>
-  useQuery({
+  queryOptions({
     queryKey: queryKeys.inputStocks.byFarm(farmId ?? ''),
     queryFn: ({ signal }) =>
       readThroughCache(userId!, `input-stocks:farm:${farmId}`, () =>
         fetchInputStocks({ farm: farmId, producer: null }, signal),
       ),
-    enabled: !!userId && !!farmId,
     networkMode: 'offlineFirst',
+  });
+
+export const useInputStocks = (
+  userId: string | undefined,
+  farmId: string | null,
+) =>
+  useQuery({
+    ...inputStocksQuery(userId, farmId),
+    enabled: !!userId && !!farmId,
   });

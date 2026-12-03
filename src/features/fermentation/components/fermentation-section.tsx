@@ -13,6 +13,7 @@ import { useSession } from '@/hooks/use-session';
 import { isNotFound } from '@/lib/api/errors';
 import type { LotStatus } from '@/lib/lot-status';
 import { notify } from '@/lib/notify';
+import { isNeverLoaded } from '@/lib/offline/paused-read';
 import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 
 import { useFermentation } from '../api';
@@ -109,7 +110,15 @@ export function FermentationSection({
   }
   if (read.isError && isNotFound(read.error)) return null;
 
+  const neverLoaded = isNeverLoaded(read);
   const body = () => {
+    if (neverLoaded) {
+      return (
+        <p className="text-muted-foreground">
+          Ver la fermentación necesita conexión.
+        </p>
+      );
+    }
     if (read.isPending) {
       return (
         <LoadingBlock label="Cargando la fermentación" shapes={['h-40']} />
@@ -169,7 +178,9 @@ export function FermentationSection({
           ...pick,
           summary: read.data
             ? fermentationSummary(read.data.data)
-            : 'Cargando la fermentación…',
+            : neverLoaded
+              ? 'Necesita conexión'
+              : 'Cargando la fermentación…',
         }
       }
       title="Fermentación"

@@ -3,8 +3,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
 import { queryKeys } from '@/lib/api/query-keys';
 import type { components } from '@/lib/api/schema';
-import { readThroughCache } from '@/lib/offline/cached-read';
 import { LIST_REFETCH_INTERVAL_MS } from '@/lib/query-client';
+
+import { readFarmMapCounts, readFarmMapPoints } from './farm-map-cache';
 
 type Schemas = components['schemas'];
 export type FarmMunicipalityCount = Schemas['FarmMunicipalityCount'];
@@ -50,7 +51,7 @@ export const useFarmMunicipalityCounts = (
   useQuery({
     queryKey: queryKeys.farms.mapCounts(query),
     queryFn: ({ signal }) =>
-      readThroughCache(userId!, `farm-map:counts:${params(query)}`, () =>
+      readFarmMapCounts(userId!, query, () =>
         fetchFarmMunicipalityCounts(query, signal),
       ),
     enabled: enabled && !!userId,
@@ -69,10 +70,8 @@ export const useFarmMapPoints = (
   useQuery({
     queryKey: queryKeys.farms.mapPoints(municipality ?? '', query),
     queryFn: ({ signal }) =>
-      readThroughCache(
-        userId!,
-        `farm-map:points:${params(query, municipality ?? undefined)}`,
-        () => fetchFarmMapPoints(municipality, query, signal),
+      readFarmMapPoints(userId!, municipality, query, () =>
+        fetchFarmMapPoints(municipality, query, signal),
       ),
     enabled: enabled && !!userId,
     networkMode: 'offlineFirst',

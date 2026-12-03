@@ -1,17 +1,17 @@
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useSession } from '@/hooks/use-session';
 import { apiFetch } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import { queryKeys } from '@/lib/api/query-keys';
 import type { components, operations } from '@/lib/api/schema';
 import { type Farm, fetchFarm } from '@/lib/api/farm-detail';
+import { readThroughCache } from '@/lib/offline/cached-read';
+import { keepPreviousWhileOnline } from '@/lib/offline/keep-previous-while-online';
 import { LIST_REFETCH_INTERVAL_MS } from '@/lib/query-client';
 import { apiPath } from '@/lib/api/path';
+
+import { farmDirectoryKey, PAGE_SIZE, readFarmList } from './farm-list-cache';
 
 // La lectura de una finca vive en `lib/api/farm-detail.ts`: la comparte el dominio de parcelas.
 export { type Farm, fetchFarm, useFarmDetail } from '@/lib/api/farm-detail';
@@ -21,7 +21,10 @@ export type FarmPage = Schemas['PaginatedFarmList'];
 export type FarmCreateRequest = Schemas['FarmCreateRequest'];
 export type FarmUpdateRequest = Schemas['PatchedFarmUpdateRequest'];
 
-export const PAGE_SIZE = 20;
+export { PAGE_SIZE };
+
+// El tope de una página de la API.
+const DIRECTORY_SIZE = 100;
 
 export type FarmQuery = {
   search?: string;
@@ -47,14 +50,46 @@ export const postFarm = (body: FarmCreateRequest) =>
 export const patchFarm = (id: string, body: FarmUpdateRequest) =>
   apiFetch<Farm>(`/api/farms/${id}`, { method: 'PATCH', body });
 
-export const useFarms = (query: FarmQuery) =>
-  useQuery({
+// Con copia en el dispositivo: sin conexión se llega a las fincas ya vistas (para abrirlas o
+// registrar en ellas una parcela). `savedAt` dice que lo que se ve es la copia y de cuándo.
+export function useFarms(query: FarmQuery) {
+  const userId = useSession().data?.id;
+  return useQuery({
     queryKey: queryKeys.farms.list(query),
-    queryFn: ({ signal }) => fetchFarms(query, signal),
+    queryFn: ({ signal }) =>
+      readFarmList(userId!, query, () => fetchFarms(query, signal)),
+    select: ({ data, savedAt }) => ({ ...data, savedAt }),
+    enabled: !!userId,
+    networkMode: 'offlineFirst',
     refetchInterval: LIST_REFETCH_INTERVAL_MS,
     // Al paginar o buscar se conserva la página anterior en pantalla hasta que llega la nueva.
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousWhileOnline,
   });
+}
+
+// Cuando las fincas no caben en una página, guarda todas en el dispositivo para buscarlas y verlas en
+// el mapa sin conexión. No devuelve nada: quien las lee es la lista y el mapa.
+export function useFarmDirectory(
+  producer: string | undefined,
+  { enabled }: { enabled: boolean },
+) {
+  const userId = useSession().data?.id;
+  useQuery({
+    queryKey: queryKeys.farms.directory(producer),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, farmDirectoryKey(producer), () =>
+        apiFetch<FarmPage>(
+          apiPath('/api/farms', {
+            producer,
+            page: 1,
+            page_size: DIRECTORY_SIZE,
+          }),
+          { signal },
+        ),
+      ),
+    enabled: enabled && !!userId,
+  });
+}
 
 export const useFarm = (
   id: string,
