@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { ProducerRef } from '@/lib/format/producer';
 
@@ -82,12 +82,11 @@ export const usePlotOptions = (
 
 // Las mismas parcelas, con copia en el dispositivo: las pide un formulario que se usa en campo, sin
 // conexión (registrar una cosecha). Sin red se ofrecen las de la última vez que se cargaron.
-export const useSavedPlotOptions = (
+export const savedPlotOptionsQuery = (
   userId: string | undefined,
   filter: PlotOptionsFilter,
-  { enabled = true } = {},
 ) =>
-  useQuery({
+  queryOptions({
     queryKey: queryKeys.plots.savedOptions(
       filter.farm ?? '',
       filter.producer ?? '',
@@ -98,6 +97,15 @@ export const useSavedPlotOptions = (
         `plot-options:${filter.farm ?? ''}:${filter.producer ?? ''}`,
         () => fetchPlotOptions(filter, signal),
       ),
-    enabled: enabled && !!userId,
     networkMode: 'offlineFirst',
+  });
+
+export const useSavedPlotOptions = (
+  userId: string | undefined,
+  filter: PlotOptionsFilter,
+  { enabled = true } = {},
+) =>
+  useQuery({
+    ...savedPlotOptionsQuery(userId, filter),
+    enabled: enabled && !!userId,
   });

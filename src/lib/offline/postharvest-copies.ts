@@ -29,11 +29,13 @@ const isCopyOf = (entryKey: string, key: string) =>
 export async function findLotInPostharvestCopies(
   userId: string,
   lotId: string,
+  only?: CopiedProcess['kind'],
 ): Promise<CopiedProcess | null> {
   const entries = await getOfflineDb(userId)
     .cache.toArray()
     .catch(() => []);
   for (const { kind, key } of COPIES) {
+    if (only && kind !== only) continue;
     for (const entry of entries) {
       if (!isCopyOf(entry.key, key)) continue;
       const process = (entry.value as CopiedItem[]).find(
@@ -49,17 +51,19 @@ export async function findLotInPostharvestCopies(
 
 // Lee de la red y, sin respuesta del servidor, arma lo pedido (`pick`) con el lote de una copia de
 // poscosecha. Como `readThroughCache`, un error de la API no usa la copia: se muestra como siempre.
+// Quien pide el proceso en sí (y no el lote) pasa `only`: un secado no sirve como fermentación.
 export async function readWithPostharvestCopy<T>(
   userId: string,
   lotId: string,
   fetcher: () => Promise<T>,
   pick: (copied: CopiedProcess) => T,
+  only?: CopiedProcess['kind'],
 ): Promise<CachedRead<T>> {
   try {
     return { data: await fetcher() };
   } catch (error) {
     if (isApiError(error)) throw error;
-    const copied = await findLotInPostharvestCopies(userId, lotId);
+    const copied = await findLotInPostharvestCopies(userId, lotId, only);
     if (!copied) throw error;
     return { data: pick(copied), savedAt: copied.savedAt };
   }

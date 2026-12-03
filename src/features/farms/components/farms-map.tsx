@@ -15,6 +15,7 @@ import {
 } from '@/components/map/municipality-map-panel';
 import { SegmentedControl } from '@/components/segmented-control';
 import { loadMunicipalityMapProvider as appMunicipalityMap } from '@/config/map';
+import { endSentence } from '@/lib/format/sentence';
 import { formatDateTime } from '@/lib/format/dates';
 
 import { farmsLabel } from '../farm-count-label';
@@ -37,7 +38,9 @@ function SavedNotice({ savedAt }: { savedAt?: number }) {
   if (!savedAt) return null;
   return (
     <p className="text-sm font-bold text-muted-foreground" role="status">
-      Datos guardados el {formatDateTime(new Date(savedAt).toISOString())}.
+      {endSentence(
+        `Datos guardados el ${formatDateTime(new Date(savedAt).toISOString())}`,
+      )}
     </p>
   );
 }

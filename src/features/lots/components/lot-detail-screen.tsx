@@ -65,7 +65,7 @@ export function LotDetailScreen({
   if (isNeverLoaded(read)) {
     return (
       <PageNotice
-        description="Sin conexión solo se abren los lotes en fermentación, si abriste Fermentación antes con conexión."
+        description="Sin conexión solo se abren los lotes en fermentación o en secado, si abriste antes Fermentación o Secado con conexión."
         illustration={OfflineCloud}
         title="Ver este lote necesita conexión."
       />

@@ -468,6 +468,9 @@ export const queryKeys = {
       ['farms', 'options', producer ?? ''] as const,
     // Las fincas que calzan con un buscador de finca.
     search: (query: object) => ['farms', 'search', query] as const,
+    // Todas las fincas que alcanza la cuenta, guardadas para usarlas sin conexión.
+    directory: (producer: string | undefined) =>
+      ['farms', 'directory', producer ?? ''] as const,
     // La finca tal como la muestra su pantalla de detalle, con la fecha de la copia si vino del
     // dispositivo. Cuelga de `detail`, así que lo que invalida una finca invalida también esta.
     detailView: (id: string) => ['farms', 'detail', id, 'view'] as const,

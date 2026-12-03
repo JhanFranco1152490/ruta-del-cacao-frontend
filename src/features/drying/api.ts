@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
 import { fetchLotsByStatus } from '@/lib/api/lots-by-status';
@@ -50,19 +55,27 @@ export async function fetchDryings(
   return results;
 }
 
+export const dryingsQuery = (
+  userId: string | undefined,
+  producer: string | null,
+) =>
+  queryOptions({
+    queryKey: queryKeys.drying.list(producer),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, dryingsCacheKey(producer), () =>
+        fetchDryings(producer, signal),
+      ),
+    networkMode: 'offlineFirst',
+  });
+
 export const useDryings = (
   userId: string | undefined,
   producer: string | null,
   { enabled = true } = {},
 ) =>
   useQuery({
-    queryKey: queryKeys.drying.list(producer),
-    queryFn: ({ signal }) =>
-      readThroughCache(userId!, dryingsCacheKey(producer), () =>
-        fetchDryings(producer, signal),
-      ),
+    ...dryingsQuery(userId, producer),
     enabled: enabled && !!userId,
-    networkMode: 'offlineFirst',
   });
 
 // Los lotes Fermentado del productor, todos: la pestaña los filtra por finca en el dispositivo. Solo
@@ -92,6 +105,7 @@ export const useDrying = (
         lotId,
         () => apiFetch<Drying>(`/api/drying/${lotId}`, { signal }),
         (copied) => copied.process as Drying,
+        'drying',
       ),
     enabled: enabled && !!userId,
     networkMode: 'offlineFirst',

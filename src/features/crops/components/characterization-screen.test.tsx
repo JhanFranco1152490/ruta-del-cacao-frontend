@@ -402,4 +402,25 @@ describe('CharacterizationScreen when the connection drops with the app open', (
       screen.getByRole('button', { name: 'Guardar caracterización' }),
     ).toBeEnabled();
   });
+
+  // Una parcela que solo está en el dispositivo no puede tener una ficha en el servidor.
+  it('does not warn about an unread ficha for a plot the server does not have yet', async () => {
+    server.use(
+      http.get(apiUrl('/api/plot-characterizations'), () =>
+        HttpResponse.error(),
+      ),
+    );
+    renderScreen(
+      { ...PLOT, isPendingCreate: true },
+      FARM,
+      offlineQueryClient(),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Guardar caracterización' }),
+    ).toBeEnabled();
+    expect(
+      screen.queryByText(/No pudimos leer la caracterización/),
+    ).not.toBeInTheDocument();
+  });
 });

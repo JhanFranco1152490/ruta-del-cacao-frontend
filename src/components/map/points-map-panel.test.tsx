@@ -130,6 +130,33 @@ describe('PointsMapPanel', () => {
 
   // Leaflet usa z-index de 400 a 1000: sin un contexto de apilamiento propio, el mapa tapaba
   // los diálogos de confirmación (z-50) y no se podían usar.
+  it('keeps drawing the shapes over an empty background when the base map fails', async () => {
+    const loadWithoutBase: LoadPointsMapProvider = () =>
+      Promise.resolve((props) => (
+        <>
+          <button onClick={() => props.onError()} type="button">
+            Fallar mapa base
+          </button>
+          <FakePointsMap {...props} />
+        </>
+      ));
+    renderPanel([], loadWithoutBase, [SHAPE]);
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Fallar mapa base' }),
+    );
+
+    expect(screen.getByText(/P1 \(ok\) 3 vértices/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'El mapa base no está disponible ahora. Los polígonos se siguen viendo.',
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    // Con otra capa se vuelve a intentar.
+    await userEvent.click(screen.getByRole('button', { name: 'Satélite' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
   it('keeps the map layers below dialogs', async () => {
     renderPanel([POINT]);
 

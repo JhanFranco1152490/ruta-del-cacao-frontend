@@ -15,17 +15,22 @@ export const CHARACTERIZATION_RESOURCE = 'plot-characterizations';
 // espera.
 export { characterizationQueueId };
 
-// Lo que se envía tal cual en el PUT: la ficha completa y la versión que se leyó (null si la
-// parcela no tenía ficha).
+// Para la bandeja del dispositivo: de qué parcela es la ficha y cómo volver a ella. No se envía.
+export type CharacterizationContext = { plotLabel: string; farmId: string };
+
+// El cuerpo del PUT (la ficha completa y la versión que se leyó, null si la parcela no tenía
+// ficha) más el contexto, que el envío aparta.
 export type CharacterizationPayload = CharacterizationFormFields & {
   expected_version: number | null;
   captured_at: string;
+  context?: CharacterizationContext;
 };
 
 export type QueuedCharacterization = {
   plotId: string;
   fields: CharacterizationFormFields;
   expectedVersion: number | null;
+  context?: CharacterizationContext;
   status: QueueStatus;
   errorCode?: string;
   errorMessage?: string;
@@ -36,13 +41,16 @@ const toPayload = (
   fields: CharacterizationFormFields,
   expectedVersion: number | null,
   capturedAt: string,
-): CharacterizationPayload =>
-  // `satisfies`: el contenido de la cola se envía tal cual en el PUT.
-  ({
+  context: CharacterizationContext | undefined,
+): CharacterizationPayload => {
+  // `satisfies`: salvo el contexto, el contenido de la cola se envía tal cual en el PUT.
+  const body = {
     ...fields,
     expected_version: expectedVersion,
     captured_at: capturedAt,
-  }) satisfies components['schemas']['PlotCharacterizationWriteRequest'];
+  } satisfies components['schemas']['PlotCharacterizationWriteRequest'];
+  return context ? { ...body, context } : body;
+};
 
 function toQueued(item: QueueItem): QueuedCharacterization {
   // La cola de fichas solo la escribe este módulo, siempre con esta forma.
@@ -56,6 +64,7 @@ function toQueued(item: QueueItem): QueuedCharacterization {
       shade_type: payload.shade_type,
     },
     expectedVersion: payload.expected_version,
+    context: payload.context,
     status: item.status,
     errorCode: item.errorCode,
     errorMessage: item.errorMessage,
@@ -72,6 +81,7 @@ export const enqueueCharacterization = (
   fields: CharacterizationFormFields,
   expectedVersion: number | null,
   capturedAt = new Date().toISOString(),
+  context?: CharacterizationContext,
 ) =>
   enqueue(
     userId,
@@ -80,7 +90,7 @@ export const enqueueCharacterization = (
       resource: CHARACTERIZATION_RESOURCE,
       operation: 'update',
       parentId: plotId,
-      payload: toPayload(fields, expectedVersion, capturedAt),
+      payload: toPayload(fields, expectedVersion, capturedAt, context),
     },
     { rejectExisting: true },
   );
@@ -134,5 +144,5 @@ export const resubmitCharacterization = (
   resubmit(
     userId,
     characterizationQueueId(queued.plotId),
-    toPayload(fields, expectedVersion, capturedAt),
+    toPayload(fields, expectedVersion, capturedAt, queued.context),
   );

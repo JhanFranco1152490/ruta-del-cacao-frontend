@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { queryKeys } from '@/lib/api/query-keys';
@@ -7,7 +7,7 @@ import { apiError, buildFarm, buildSession } from '@/test/factories';
 import { farmsHandler } from '@/test/handlers';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { apiUrl } from '@/test/handlers';
 
 import { ProducerFarmStats, ProducerFarmsList } from './producer-farms-section';
@@ -115,6 +115,23 @@ describe('ProducerFarmsList and ProducerFarmStats', () => {
         undefined,
         { timeout: 5000 },
       ),
+    ).toBeInTheDocument();
+  });
+
+  it('says that the farms shown without a connection are a copy', async () => {
+    server.use(farmsHandler([buildFarm({ name: 'El Mirador' })]));
+    renderSection();
+    await screen.findByRole('list', { name: 'Fincas del productor' });
+    cleanup();
+
+    server.use(http.get(apiUrl('/api/farms'), () => HttpResponse.error()));
+    renderSection();
+
+    expect(
+      await screen.findByText(/Sin conexión: estás viendo la copia del/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('list', { name: 'Fincas del productor' }),
     ).toBeInTheDocument();
   });
 });

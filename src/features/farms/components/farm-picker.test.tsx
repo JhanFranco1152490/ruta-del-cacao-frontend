@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -209,5 +209,39 @@ describe('FarmPicker and the producer filter', () => {
 
     await screen.findByLabelText('Finca');
     expect(screen.queryByLabelText('Productor')).not.toBeInTheDocument();
+  });
+
+  it('offers the farms seen before, saying they are a copy, when the server cannot be reached', async () => {
+    server.use(
+      http.get(apiUrl('/api/farms'), () =>
+        HttpResponse.json(buildPage([buildFarm({ name: 'El Mirador' })])),
+      ),
+    );
+    renderPicker();
+    await userEvent.click(await screen.findByLabelText('Finca'));
+    await screen.findByRole('option', { name: /El Mirador/ });
+    cleanup();
+
+    server.use(http.get(apiUrl('/api/farms'), () => HttpResponse.error()));
+    renderPicker();
+
+    expect(
+      await screen.findByText(/Sin conexión: estás viendo la copia del/),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText('Finca'));
+    expect(
+      await screen.findByRole('option', { name: /El Mirador/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('asks for a connection when the farms were never loaded', async () => {
+    server.use(http.get(apiUrl('/api/farms'), () => HttpResponse.error()));
+    renderPicker(vi.fn(), { id: 'never-loaded' });
+
+    await userEvent.click(await screen.findByLabelText('Finca'));
+
+    expect(
+      await screen.findByText('Cargar las fincas necesita conexión.'),
+    ).toBeInTheDocument();
   });
 });

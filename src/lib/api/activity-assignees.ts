@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { readThroughCache } from '@/lib/offline/cached-read';
 
@@ -32,17 +32,25 @@ export async function fetchActivityAssignees(
 // Las cuentas del productor, activas e inactivas: las inactivas siguen apareciendo en sus
 // actividades, pero los formularios solo ofrecen las activas. Las usan programar una labor y
 // programar un control. Con copia en el dispositivo.
+export const activityAssigneesQuery = (
+  userId: string | undefined,
+  producer: string | null,
+) =>
+  queryOptions({
+    queryKey: queryKeys.agriculturalActivities.assignees(producer),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, assigneesCacheKey(producer), () =>
+        fetchActivityAssignees({ producer }, signal),
+      ),
+    networkMode: 'offlineFirst',
+  });
+
 export const useActivityAssignees = (
   userId: string | undefined,
   producer: string | null,
   { enabled = true } = {},
 ) =>
   useQuery({
-    queryKey: queryKeys.agriculturalActivities.assignees(producer),
-    queryFn: ({ signal }) =>
-      readThroughCache(userId!, assigneesCacheKey(producer), () =>
-        fetchActivityAssignees({ producer }, signal),
-      ),
+    ...activityAssigneesQuery(userId, producer),
     enabled: enabled && !!userId,
-    networkMode: 'offlineFirst',
   });

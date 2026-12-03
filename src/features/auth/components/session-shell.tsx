@@ -24,7 +24,7 @@ import { useRefreshAfterSync } from '@/hooks/use-refresh-after-sync';
 import { useSectionTitle } from '@/hooks/use-section-title';
 import { useSyncStatus } from '@/hooks/use-sync-status';
 import { fullName } from '@/lib/format/person-name';
-import { runOfflineBootstrap } from '@/lib/offline/bootstrap';
+import { watchOfflineSync } from '@/lib/offline/watch-sync';
 import { recordLogin } from '@/lib/offline/session-clock';
 import { saveSessionSnapshot } from '@/lib/offline/session-snapshot';
 
@@ -83,27 +83,13 @@ export function SessionShell({
     });
   }, [user, confirmed, queryClient]);
 
-  // Arranca el motor offline con la sesión activa: purga lo huérfano, procesa lo pendiente y
-  // vuelve a intentar cuando regresa la conexión o el Service Worker avisa que corrió una
-  // sincronización en segundo plano.
+  // Arranca el motor offline con la sesión activa: purga lo huérfano y envía lo pendiente, ahora y
+  // cada vez que pueda salir.
   useEffect(() => {
     const userId = user?.id;
     if (!userId) return;
 
-    void runOfflineBootstrap(userId);
-
-    const onOnline = () => void runOfflineBootstrap(userId);
-    window.addEventListener('online', onOnline);
-
-    const onMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'cacao-sync') void runOfflineBootstrap(userId);
-    };
-    navigator.serviceWorker?.addEventListener('message', onMessage);
-
-    return () => {
-      window.removeEventListener('online', onOnline);
-      navigator.serviceWorker?.removeEventListener('message', onMessage);
-    };
+    return watchOfflineSync(userId);
     // `confirmed` también: cuando el servidor vuelve a responder (sin que el navegador avise que
     // volvió la red, como en un wifi que recupera internet), se envía lo pendiente.
   }, [user?.id, confirmed]);

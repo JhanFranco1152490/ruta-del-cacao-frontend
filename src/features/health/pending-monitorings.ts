@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
 import { queryKeys } from '@/lib/api/query-keys';
@@ -31,6 +31,20 @@ async function fetchPendingMonitorings(
 
 // Los monitoreos que siguen sin registrar hasta `through` (hoy): los de hoy y los retrasados o
 // vencidos, por viejo que sea el atraso. Con copia en el dispositivo, como el calendario.
+export const pendingMonitoringsQuery = (
+  userId: string | undefined,
+  through: string,
+  producer: string | null,
+) =>
+  queryOptions({
+    queryKey: queryKeys.health.pendingMonitorings(producer, through),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, pendingMonitoringsCacheKey(producer), () =>
+        fetchPendingMonitorings(through, producer, signal),
+      ),
+    networkMode: 'offlineFirst',
+  });
+
 export const usePendingMonitorings = (
   userId: string | undefined,
   through: string,
@@ -38,11 +52,6 @@ export const usePendingMonitorings = (
   { enabled = true } = {},
 ) =>
   useQuery({
-    queryKey: queryKeys.health.pendingMonitorings(producer, through),
-    queryFn: ({ signal }) =>
-      readThroughCache(userId!, pendingMonitoringsCacheKey(producer), () =>
-        fetchPendingMonitorings(through, producer, signal),
-      ),
+    ...pendingMonitoringsQuery(userId, through, producer),
     enabled: enabled && !!userId,
-    networkMode: 'offlineFirst',
   });

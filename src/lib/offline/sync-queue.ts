@@ -1,4 +1,8 @@
-import type { SyncAdapter, SyncRecovery } from './adapters';
+import {
+  isForeignResponse,
+  type SyncAdapter,
+  type SyncRecovery,
+} from './adapters';
 import { getOfflineDb, type QueueItem, type QueueOperation } from './db';
 
 const adapters = new Map<string, SyncAdapter>();
@@ -196,6 +200,15 @@ function isReady(item: QueueItem, byId: Map<string, QueueItem>) {
   return !parent || parent.status === 'synced';
 }
 
+// Con la aplicación abierta en varias pestañas, solo una envía a la vez: las demás esperan el turno
+// y leen la cola cuando la anterior ya retiró lo que envió. Sin esa función en el navegador queda
+// la protección de una sola pestaña.
+function withQueueTurn(userId: string, run: () => Promise<void>) {
+  const locks: LockManager | undefined = navigator.locks;
+  if (!locks) return run();
+  return locks.request(`offline-sync:${userId}`, run).then(() => undefined);
+}
+
 // Una llamada por usuario a la vez: sin esto, dos disparadores casi simultáneos (montar la
 // app y el evento `online`, o el efecto de React corriendo dos veces) leerían la cola antes
 // de que el primero alcanzara a marcar nada, y mandarían el mismo item dos veces.
@@ -205,7 +218,9 @@ export function processQueue(userId: string) {
   const running = inFlight.get(userId);
   if (running) return running;
 
-  const run = runQueue(userId).finally(() => inFlight.delete(userId));
+  const run = withQueueTurn(userId, () => runQueue(userId)).finally(() =>
+    inFlight.delete(userId),
+  );
   inFlight.set(userId, run);
   return run;
 }
@@ -279,7 +294,9 @@ async function runQueue(userId: string) {
           });
           continue;
         }
-        const conflict = safeParseConflict(adapter, error);
+        const conflict = isForeignResponse(error)
+          ? null
+          : safeParseConflict(adapter, error);
         if (conflict) {
           await db.queue.update(item.id, {
             status: 'error',

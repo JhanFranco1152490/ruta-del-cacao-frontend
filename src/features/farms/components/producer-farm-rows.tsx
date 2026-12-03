@@ -7,10 +7,12 @@ import { EditorLink } from '@/components/editor-link';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { FarmHills } from '@/components/illustrations/farm-hills';
+import { OfflineCopyNotice } from '@/components/offline-copy-notice';
 import { SectionCard } from '@/components/page-blocks/section-card';
 import { buttonVariants } from '@/components/ui/button';
 import { formatHectareValue, formatHectares } from '@/lib/format/hectares';
 import { LoadingBlock } from '@/components/loading-block';
+import { isNeverLoaded } from '@/lib/offline/paused-read';
 
 import type { useFarms } from '../api';
 import { farmDetailPath } from '../farm-paths';
@@ -30,6 +32,7 @@ export function ProducerFarmRows({
 }) {
   const results = farms.data?.results ?? [];
   const total = farms.data?.count ?? 0;
+  const neverLoaded = isNeverLoaded(farms);
   return (
     <SectionCard
       accent="cobre"
@@ -62,10 +65,18 @@ export function ProducerFarmRows({
       id="fincas-del-productor"
       title="Fincas"
     >
-      {farms.isPending && (
+      {farms.data?.savedAt !== undefined && (
+        <OfflineCopyNotice savedAt={farms.data.savedAt} />
+      )}
+      {neverLoaded && (
+        <p className="text-muted-foreground">
+          Ver las fincas del productor necesita conexión.
+        </p>
+      )}
+      {farms.isPending && !neverLoaded && (
         <LoadingBlock label="Cargando fincas" shapes={['h-32']} />
       )}
-      {farms.isError && (
+      {farms.isError && !neverLoaded && (
         <ErrorState
           message="No fue posible cargar las fincas del productor."
           onRetry={() => void farms.refetch()}

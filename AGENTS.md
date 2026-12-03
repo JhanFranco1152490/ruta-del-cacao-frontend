@@ -268,7 +268,15 @@ src/
   se envía y lo que se corrige sale de `harvest-requests.ts`. Conformar el lote es de `lots`: las
   pantallas reciben `renderFormLot` con un `HarvestLotSource`, y `app/(app)/cosechas/form-lot.tsx` los
   une. La cosecha de la cola guarda su `lotSource` (nombres de parcela, finca y variedad): con él se
-  puede conformar su lote sin conexión desde la lista, mientras la cosecha sigue en el teléfono.
+  puede conformar su lote sin conexión desde la lista, mientras la cosecha sigue en el teléfono. Abrir la
+  lista con permiso de registrar deja en el dispositivo lo que pide el formulario
+  (`HarvestCaptureWarmup`): en campo se llega a registrar sin haberlo abierto antes con conexión.
+- **Fincas (`features/farms/`).** La lista y el buscador de finca (`useFarms`) tienen copia en el
+  dispositivo (`farm-list-cache.ts`): sin conexión se llega a las fincas ya vistas, y una búsqueda o
+  un municipio nunca pedidos se filtran sobre las fincas guardadas. Con más de una página, la lista
+  guarda además todas hasta 100 (`useFarmDirectory`); el mapa sin conexión se arma con ellas solo si
+  están todas (`farm-map-cache.ts`). El detalle y registrar una parcela siguen pidiendo haber abierto
+  esa finca con conexión.
 - **Lotes (`features/lots/`).** La lista es en línea, sin copia; bajo el estado de un lote en
   fermentación dice su cajón (el campo `fermentation` de `Lot`). La ficha también es en línea, salvo la
   de un lote que está en la copia de una lista de poscosecha: `useLot` lee con
@@ -1035,7 +1043,17 @@ src/
   después al registro lo cuentan la bandeja y el indicador de la cabecera, y, si el servidor lo
   rechaza, `useNotifyRejected` (en el marco de la sesión): un error que no se cierra solo, con
   «Revisar», que abre la bandeja donde se corrige o se descarta. Un recurso nuevo de la cola registra
-  su `QueueView` (`kind`, `title`, `Actions`) y con eso ya tiene bandeja y aviso de rechazo.
+  su `QueueView` (`kind`, `title`, `Actions`) y con eso ya tiene bandeja y aviso de rechazo
+  (`config/queue-views.test.ts` falla si un adapter no tiene vista). Lo que la bandeja necesita y el
+  servidor no recibe (la parcela de una ficha) va en `context` y el adapter lo aparta al enviar.
+- **Lo que se usa en campo se guarda por adelantado** (`app/(app)/warm-field-copies.ts`): al abrir la
+  app con conexión, y cuando esta vuelve, se piden las lecturas de las pantallas de captura según lo
+  que la cuenta puede registrar. Una captura nueva en campo suma ahí su consulta, exportada como
+  `xQuery(...)` junto a su hook para que la clave y la copia sean las mismas. No aplica a la cuenta
+  técnica ni mientras falte aceptar la política de datos.
+- **Cuándo se envía la cola** (`lib/offline/watch-sync.ts`): al abrir, al volver la red, con el
+  aviso del Service Worker y cada minuto. Entre pestañas envía una a la vez (`navigator.locks`). Una
+  respuesta que no es de la API se reintenta sin pasar por `parseConflict`, salvo el 413.
 - Formularios con react-hook-form + `zodResolver`. El esquema y los mapeos formulario ↔
   petición viven en el dominio (`features/<dominio>/schemas.ts`). Los errores de campo del
   servidor se vuelcan con `applyApiFieldErrors(error, setError, campos)`, que devuelve
@@ -1229,6 +1247,8 @@ referencia en `docs/ui/ref/*.html`.
   usa `SortableTableHead` (`aria-sort` y flecha), con el orden en la URL (`?orden=`, el `ordering`
   de la API); en celular, donde la cabecera no se ve, el orden se elige con un select tras «Filtros». Los mapas de solo consulta ofrecen
   pantalla completa (`MapFrame expandable`); los editores no, porque sus botones quedarían tapados.
+  Si el mapa base no carga (sin conexión), un mapa con polígonos no se quita: se siguen viendo sobre
+  el fondo vacío, con su aviso.
   Una tarjeta con menos de 400 px de contenido (`useNarrowContainer`, mide la tarjeta y no la
   pantalla) deja solo el «⋯» con todo adentro; lo que sume otro dominio entra al menú por
   `renderPlotMenuItems` y se abre con `requestSchedule`/`onScheduleRequest`. Cada dominio arma su

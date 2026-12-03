@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
 import { queryKeys } from '@/lib/api/query-keys';
@@ -36,15 +41,20 @@ export async function fetchPestsDiseases(
 
 // Las que ofrece el buscador de la planilla del monitoreo. Se guardan en el dispositivo para
 // registrar un monitoreo sin conexión; la copia es por persona y se borra al cerrar sesión.
-export const useActivePestsDiseases = (userId: string | undefined) =>
-  useQuery({
+export const activePestsDiseasesQuery = (userId: string | undefined) =>
+  queryOptions({
     queryKey: queryKeys.pestsDiseases.active(),
     queryFn: ({ signal }) =>
       readThroughCache(userId!, ACTIVE_PESTS_DISEASES_CACHE_KEY, () =>
         fetchPestsDiseases({ is_active: true }, signal),
       ),
-    enabled: !!userId,
     networkMode: 'offlineFirst',
+  });
+
+export const useActivePestsDiseases = (userId: string | undefined) =>
+  useQuery({
+    ...activePestsDiseasesQuery(userId),
+    enabled: !!userId,
   });
 
 // El catálogo completo para administrarlo. Es una pantalla de oficina: sin copia en el
