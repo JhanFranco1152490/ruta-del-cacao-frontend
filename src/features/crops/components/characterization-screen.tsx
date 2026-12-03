@@ -57,6 +57,8 @@ export type CharacterizationPlot = {
   code: string;
   areaHectares: string;
   isActive: boolean;
+  // Sigue en la cola del dispositivo: el servidor no puede tener todavía una ficha suya.
+  isPendingCreate?: boolean;
 };
 
 const SAVE_FAILED =
@@ -155,7 +157,9 @@ export function CharacterizationScreen({
         current={current}
         pending={pending}
         serverSavedAt={server.data?.savedAt}
-        serverUnread={server.isError || serverUnreachable}
+        serverUnread={
+          !plot.isPendingCreate && (server.isError || serverUnreachable)
+        }
       />
       <div className="mt-8">
         <CharacterizationForm
@@ -168,7 +172,13 @@ export function CharacterizationScreen({
           keptVarietyIds={keptVarietyIds}
           onSubmit={(fields) =>
             save.mutate(
-              { plotId: plot.id, fields, queued: pending, expectedVersion },
+              {
+                plotId: plot.id,
+                fields,
+                queued: pending,
+                context: { plotLabel: plot.code, farmId: farm.id },
+                expectedVersion,
+              },
               { onSuccess: () => finish('Caracterización guardada') },
             )
           }

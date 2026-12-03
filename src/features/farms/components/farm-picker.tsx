@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
 import { FarmHills } from '@/components/illustrations/farm-hills';
+import { OfflineCopyNotice } from '@/components/offline-copy-notice';
 import { ProducerFilter } from '@/components/producer-filter';
 import {
   Combobox,
@@ -19,6 +20,7 @@ import { useSession } from '@/hooks/use-session';
 import { getErrorMessage } from '@/lib/api/errors';
 import { useProducerSummary } from '@/lib/api/producer-options';
 import { producerLabelOf } from '@/lib/format/producer';
+import { isNeverLoaded } from '@/lib/offline/paused-read';
 import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 
 import { type Farm, useFarms } from '../api';
@@ -53,14 +55,19 @@ export function FarmPicker({ onPick }: { onPick: (farmId: string) => void }) {
   const noFarmsYet =
     farms.isSuccess && farms.data.count === 0 && !search && !input.trim();
   const canAddFarm = hasPermission(user, PERMISSIONS.FARMS_ADD);
-  const empty = farms.isError
-    ? getErrorMessage(farms.error, 'No fue posible cargar las fincas.')
-    : farms.isPending
-      ? 'Cargando fincas…'
-      : 'Ninguna finca coincide con la búsqueda.';
+  const empty = isNeverLoaded(farms)
+    ? 'Cargar las fincas necesita conexión.'
+    : farms.isError
+      ? getErrorMessage(farms.error, 'No fue posible cargar las fincas.')
+      : farms.isPending
+        ? 'Cargando fincas…'
+        : 'Ninguna finca coincide con la búsqueda.';
 
   return (
     <div className="space-y-5">
+      {farms.data?.savedAt !== undefined && (
+        <OfflineCopyNotice savedAt={farms.data.savedAt} />
+      )}
       {canFilterByProducer && (
         <ProducerFilter
           onClear={() => setProducer(undefined)}

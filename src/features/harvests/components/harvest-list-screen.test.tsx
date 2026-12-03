@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,8 +6,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryKeys } from '@/lib/api/query-keys';
 import { getOfflineDb } from '@/lib/offline/db';
 import { PERMISSIONS } from '@/lib/permissions';
-import { apiError, buildHarvest, buildSession } from '@/test/factories';
-import { apiUrl, harvestsHandler } from '@/test/handlers';
+import {
+  apiError,
+  buildCollector,
+  buildHarvest,
+  buildPlot,
+  buildSession,
+} from '@/test/factories';
+import {
+  apiUrl,
+  characterizationsHandler,
+  harvestCollectorsHandler,
+  harvestsHandler,
+  plotsHandler,
+} from '@/test/handlers';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 import { resetLocation } from '@/test/router';
 import { server } from '@/test/server';
@@ -19,6 +31,7 @@ vi.mock(
 );
 
 import { HarvestListScreen } from './harvest-list-screen';
+import { HarvestRegisterScreen } from './harvest-register-screen';
 
 // Jueves 22 de octubre de 2026, a mediodía en Bogotá.
 const NOW = new Date('2026-10-22T17:00:00Z');
@@ -48,7 +61,12 @@ beforeEach(() => {
   resetLocation();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
-  server.use(harvestsHandler([ics, ccn], requests));
+  server.use(
+    harvestsHandler([ics, ccn], requests),
+    plotsHandler([buildPlot({ id: 'pl1', code: 'P05' })]),
+    characterizationsHandler([]),
+    harvestCollectorsHandler([buildCollector()]),
+  );
 });
 
 afterEach(() => {
@@ -105,6 +123,64 @@ describe('HarvestListScreen', () => {
       'href',
       expect.stringMatching(/^\/cosechas\/detalle\?id=h2&origen=/),
     );
+  });
+
+  it('keeps what registering needs, so a harvest can be registered later without connection', async () => {
+    const asked = new Set<string>();
+    server.events.on('request:start', ({ request }) => {
+      asked.add(new URL(request.url).pathname);
+    });
+    renderScreen();
+    await waitFor(() =>
+      expect([...asked]).toEqual(
+        expect.arrayContaining([
+          '/api/plots',
+          '/api/plot-characterizations',
+          '/api/harvests/collectors',
+        ]),
+      ),
+    );
+    await waitFor(async () =>
+      expect(await getOfflineDb(userId).cache.count()).toBeGreaterThanOrEqual(
+        4,
+      ),
+    );
+    server.events.removeAllListeners();
+    cleanup();
+
+    server.use(
+      http.get(apiUrl('/api/plots'), () => HttpResponse.error()),
+      http.get(apiUrl('/api/plot-characterizations'), () =>
+        HttpResponse.error(),
+      ),
+      http.get(apiUrl('/api/harvests/collectors'), () => HttpResponse.error()),
+    );
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(
+      queryKeys.session(),
+      buildSession({
+        id: userId,
+        permissions: [PERMISSIONS.HARVESTS_VIEW, PERMISSIONS.HARVESTS_ADD],
+      }),
+    );
+    renderWithProviders(<HarvestRegisterScreen />, { queryClient });
+
+    expect(
+      await screen.findByRole('combobox', { name: 'Parcela de origen' }),
+    ).toBeInTheDocument();
+  });
+
+  it('asks only for the harvests to an account that cannot register them', async () => {
+    const asked: string[] = [];
+    server.events.on('request:start', ({ request }) => {
+      asked.push(new URL(request.url).pathname);
+    });
+    renderScreen({ permissions: [PERMISSIONS.HARVESTS_VIEW] });
+    await table();
+    server.events.removeAllListeners();
+
+    expect(asked).not.toContain('/api/plots');
+    expect(asked).not.toContain('/api/harvests/collectors');
   });
 
   it('goes to another month and writes it in the address', async () => {

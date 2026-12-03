@@ -28,6 +28,7 @@ import { HARVEST_RESOURCE, queuedHarvestOf } from '../harvest-queue';
 import { harvestFilterOptions, harvestRows } from '../harvest-rows';
 import type { HarvestLotSource } from '../harvest-lot-source';
 import { useHarvestFilters } from '../use-harvest-filters';
+import { HarvestCaptureWarmup } from './harvest-capture-warmup';
 import { HarvestFiltersBar } from './harvest-filters-bar';
 import { HarvestTable } from './harvest-table';
 import { HarvestTotals } from './harvest-totals';
@@ -80,6 +81,7 @@ export function HarvestListScreen({
 
   return (
     <div className={pageContainerClass('wide', 'space-y-5')}>
+      {canRegister && <HarvestCaptureWarmup />}
       <PageHeader
         tone="selva"
         accent="cobre"

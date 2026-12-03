@@ -12,6 +12,7 @@ import { PointsMapPanel } from '@/components/map/points-map-panel';
 import { buttonVariants } from '@/components/ui/button';
 import { loadPointsMapProvider } from '@/config/map';
 import { useSession } from '@/hooks/use-session';
+import { endSentence } from '@/lib/format/sentence';
 import { formatDateTime } from '@/lib/format/dates';
 import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 import type { Coordinates } from '@/types/geo';
@@ -192,8 +193,9 @@ function PlotsContent({
     <>
       {savedAt !== undefined && (
         <p className="text-sm font-bold text-muted-foreground" role="status">
-          Parcelas guardadas el{' '}
-          {formatDateTime(new Date(savedAt).toISOString())}.
+          {endSentence(
+            `Parcelas guardadas el ${formatDateTime(new Date(savedAt).toISOString())}`,
+          )}
         </p>
       )}
       {hasMore && (

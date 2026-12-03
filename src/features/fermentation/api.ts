@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
 import { apiPath } from '@/lib/api/path';
@@ -47,19 +52,27 @@ export async function fetchFermentations(
   return results;
 }
 
+export const fermentationsQuery = (
+  userId: string | undefined,
+  producer: string | null,
+) =>
+  queryOptions({
+    queryKey: queryKeys.fermentation.list(producer),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, fermentationsCacheKey(producer), () =>
+        fetchFermentations(producer, signal),
+      ),
+    networkMode: 'offlineFirst',
+  });
+
 export const useFermentations = (
   userId: string | undefined,
   producer: string | null,
   { enabled = true } = {},
 ) =>
   useQuery({
-    queryKey: queryKeys.fermentation.list(producer),
-    queryFn: ({ signal }) =>
-      readThroughCache(userId!, fermentationsCacheKey(producer), () =>
-        fetchFermentations(producer, signal),
-      ),
+    ...fermentationsQuery(userId, producer),
     enabled: enabled && !!userId,
-    networkMode: 'offlineFirst',
   });
 
 // Los lotes Generado del productor, todos: la pestaña los filtra por finca en el dispositivo. Solo
@@ -92,6 +105,7 @@ export const useFermentation = (
         lotId,
         () => apiFetch<Fermentation>(`/api/fermentation/${lotId}`, { signal }),
         (copied) => copied.process as Fermentation,
+        'fermentation',
       ),
     enabled: enabled && !!userId,
     networkMode: 'offlineFirst',

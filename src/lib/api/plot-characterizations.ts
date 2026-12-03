@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { readThroughCache } from '@/lib/offline/cached-read';
 
@@ -25,13 +25,12 @@ export async function fetchPlotsCharacterizations(
 
 // Sin parcelas no hay nada que pedir: el servidor exige al menos una. El orden de los ids no
 // cambia la respuesta, así que se ordenan para que la clave y la copia sean las mismas.
-export function usePlotsCharacterizations(
+export const plotsCharacterizationsQuery = (
   userId: string | undefined,
   plotIds: readonly string[],
-  { enabled = true } = {},
-) {
+) => {
   const ids = [...plotIds].sort();
-  return useQuery({
+  return queryOptions({
     queryKey: queryKeys.characterizations.byPlots(ids),
     queryFn: ({ signal }) =>
       readThroughCache(
@@ -39,7 +38,17 @@ export function usePlotsCharacterizations(
         `plot-characterizations:plots:${ids.join(',')}`,
         () => fetchPlotsCharacterizations(ids, signal),
       ),
-    enabled: enabled && !!userId && ids.length > 0,
     networkMode: 'offlineFirst',
+  });
+};
+
+export function usePlotsCharacterizations(
+  userId: string | undefined,
+  plotIds: readonly string[],
+  { enabled = true } = {},
+) {
+  return useQuery({
+    ...plotsCharacterizationsQuery(userId, plotIds),
+    enabled: enabled && !!userId && plotIds.length > 0,
   });
 }

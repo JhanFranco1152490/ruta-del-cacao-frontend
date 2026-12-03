@@ -142,7 +142,7 @@ export function lotFromCopy(copied: CopiedProcess): Lot {
 }
 
 // La ficha de un lote se lee con conexión; sin ella, la de un lote que está en una copia de
-// poscosecha (en fermentación) se arma con esa copia.
+// poscosecha (en fermentación o en secado) se arma con esa copia.
 export const useLot = (id: string, userId: string | undefined) =>
   useQuery({
     queryKey: queryKeys.lots.detail(id),

@@ -1,4 +1,8 @@
-import type { ApiError } from '@/lib/api/errors';
+import {
+  type ApiError,
+  isApiError,
+  UNEXPECTED_RESPONSE_CODE,
+} from '@/lib/api/errors';
 import type { Finding } from '@/lib/notify';
 
 import type { QueueItem, QueueOperation } from './db';
@@ -54,6 +58,17 @@ export interface SyncAdapter {
 // el registro se reintenta en vez de ir a la bandeja.
 export function isRetryableStatus(status: number) {
   return status === 401 || status === 429 || status >= 500;
+}
+
+// Una respuesta que no es de la API (la página de error de un intermediario o de un portal
+// cautivo) no dice nada del registro: se reintenta. Solo el 413 es definitivo, porque reenviar lo
+// mismo no lo hace más pequeño.
+export function isForeignResponse(error: unknown) {
+  return (
+    isApiError(error) &&
+    error.code === UNEXPECTED_RESPONSE_CODE &&
+    error.status !== 413
+  );
 }
 
 export const VALIDATION_ERROR_CODE = 'validation_error';

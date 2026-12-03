@@ -25,13 +25,13 @@ export const characterizationSyncAdapter: SyncAdapter = {
     queryKeys.characterizations.history(item.parentId!),
   ],
 
-  // El padre del registro es la parcela, y la ficha se guarda en su dirección. El contenido ya
-  // es el cuerpo del PUT: la versión leída y la hora en que se guardó en el dispositivo.
+  // El padre del registro es la parcela, y la ficha se guarda en su dirección. Salvo el contexto
+  // de la bandeja, el contenido es el cuerpo del PUT: la versión leída y la hora en que se guardó
+  // en el dispositivo.
   async send(item) {
-    await putCharacterization(
-      item.parentId!,
-      item.payload as CharacterizationPayload,
-    );
+    const body = { ...(item.payload as CharacterizationPayload) };
+    delete body.context;
+    await putCharacterization(item.parentId!, body);
   },
 
   // Sin respuesta de la API (sin red) o con una que puede cambiar sola, se reintenta. El resto

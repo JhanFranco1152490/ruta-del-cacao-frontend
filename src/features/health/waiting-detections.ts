@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { useLiveRead } from '@/hooks/use-live-read';
@@ -52,19 +52,27 @@ const useDetectionsWithQueuedControl = (userId: string | undefined) =>
 // Las detecciones en que alguien pidió un control y nadie lo ha atendido, de las fincas que alcanza
 // quien pregunta, de la más antigua a la más reciente. Con copia en el dispositivo: sin conexión se
 // ve la última. La cuenta técnica las pide de un productor; sin él, de todos.
+export const waitingDetectionsQuery = (
+  userId: string | undefined,
+  producer: string | null,
+) =>
+  queryOptions({
+    queryKey: queryKeys.health.withoutControl(producer),
+    queryFn: ({ signal }) =>
+      readThroughCache(userId!, waitingDetectionsCacheKey(producer), () =>
+        fetchWaitingDetections(producer, signal),
+      ),
+    networkMode: 'offlineFirst',
+  });
+
 export function useWaitingDetections(
   userId: string | undefined,
   producer: string | null,
   { enabled = true } = {},
 ) {
   const query = useQuery({
-    queryKey: queryKeys.health.withoutControl(producer),
-    queryFn: ({ signal }) =>
-      readThroughCache(userId!, waitingDetectionsCacheKey(producer), () =>
-        fetchWaitingDetections(producer, signal),
-      ),
+    ...waitingDetectionsQuery(userId, producer),
     enabled: enabled && !!userId,
-    networkMode: 'offlineFirst',
   });
   const queued = useDetectionsWithQueuedControl(enabled ? userId : undefined);
   const detections = useMemo(

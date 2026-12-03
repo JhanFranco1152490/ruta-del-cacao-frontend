@@ -31,6 +31,7 @@ export function CharacterizationWithPlot() {
                 code: plotLabel(plot),
                 areaHectares: plot.areaHectares,
                 isActive: plot.isActive,
+                isPendingCreate: plot.queue?.operation === 'create',
               }}
             />
           )}

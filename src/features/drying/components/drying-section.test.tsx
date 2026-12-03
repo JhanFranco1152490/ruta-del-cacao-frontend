@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryKeys } from '@/lib/api/query-keys';
 import { getOfflineDb } from '@/lib/offline/db';
 import { PERMISSIONS } from '@/lib/permissions';
-import { buildDrying, buildDryingLog, buildSession } from '@/test/factories';
+import {
+  buildDrying,
+  buildDryingLog,
+  buildSession,
+  buildFermentation,
+} from '@/test/factories';
 import { apiUrl, csrfHandler } from '@/test/handlers';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 import { resetLocation } from '@/test/router';
@@ -268,6 +273,26 @@ describe('DryingSection', () => {
         name: 'Eliminar la bitácora del día 2',
       }),
     ).toBeDisabled();
+  });
+
+  // Una copia de fermentación anterior al paso a secado no es el secado de ese lote.
+  it('says that the drying needs a connection instead of reading a fermentation copy', async () => {
+    const fermentation = buildFermentation();
+    await getOfflineDb(userId).cache.put({
+      key: 'fermentation',
+      value: [{ ...fermentation, lot: { ...fermentation.lot, id: 'l1' } }],
+      fetchedAt: 1_760_000_000_000,
+    });
+    server.use(http.get(apiUrl('/api/drying/l1'), () => HttpResponse.error()));
+    renderSection();
+
+    expect(
+      await within(await section()).findByText(
+        'Ver el secado necesita conexión.',
+        {},
+        { timeout: 4000 },
+      ),
+    ).toBeInTheDocument();
   });
 
   it('deletes a log after confirming, with the version it read', async () => {

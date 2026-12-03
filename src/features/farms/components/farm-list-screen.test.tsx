@@ -64,8 +64,8 @@ function renderScreen({
   searchParams = '',
   // `null`: una cuenta de la asociación, sin productor.
   producerId = 'p1' as string | null,
+  queryClient = createTestQueryClient(),
 } = {}) {
-  const queryClient = createTestQueryClient();
   queryClient.setQueryData(
     queryKeys.session(),
     buildSession({ id: userId, permissions, producer_id: producerId }),
@@ -126,6 +126,29 @@ describe('FarmListScreen', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/tus fincas/)).not.toBeInTheDocument();
+  });
+
+  it('saves every farm on the device when they do not fit in one page', async () => {
+    const sizes: (string | null)[] = [];
+    server.use(
+      http.get(apiUrl('/api/farms'), ({ request }) => {
+        const size = new URL(request.url).searchParams.get('page_size');
+        sizes.push(size);
+        return HttpResponse.json({
+          ...buildPage([buildFarm({ id: 's1', name: 'La Esperanza' })]),
+          count: 25,
+        });
+      }),
+    );
+
+    renderScreen();
+
+    await waitFor(async () =>
+      expect(
+        await getOfflineDb(userId).cache.get('farms:directory:'),
+      ).toBeDefined(),
+    );
+    expect(sizes).toContain('100');
   });
 
   it('lists the farms saved on the device, sorted by name, as pending', async () => {
@@ -368,6 +391,41 @@ describe('FarmListScreen', () => {
     expect(await farmCards()).toHaveLength(1);
   });
 
+  // Se carga la lista con red, se cierra la pantalla y se vuelve a abrir cuando ya no responde.
+  async function loadThenLoseConnection() {
+    server.use(farmsHandler([buildFarm({ id: 's1', name: 'El Mirador' })]));
+    renderScreen();
+    await farmCards();
+    cleanup();
+    server.use(http.get(apiUrl('/api/farms'), () => HttpResponse.error()));
+  }
+
+  it('shows the farms of the last visit, with their date, when the server cannot be reached', async () => {
+    await loadThenLoseConnection();
+    renderScreen();
+
+    const [card] = await farmCards();
+    expect(card).toHaveTextContent('El Mirador');
+    expect(
+      screen.getByText(/Sin conexión: estás viendo la copia del/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/No fue posible cargar tus fincas/),
+    ).not.toBeInTheDocument();
+  });
+
+  it('searches inside the saved farms without a connection', async () => {
+    await loadThenLoseConnection();
+    renderScreen({ searchParams: '?buscar=mirador' });
+    expect(await farmCards()).toHaveLength(1);
+    cleanup();
+
+    renderScreen({ searchParams: '?buscar=esperanza' });
+    expect(
+      await screen.findByText('No hay fincas que coincidan'),
+    ).toBeInTheDocument();
+  });
+
   it('asks the server again every two minutes while visible', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -404,8 +462,14 @@ describe('FarmListScreen', () => {
     });
 
     it('shows the farms on the device instead of loading forever', async () => {
+      server.use(http.get(apiUrl('/api/farms'), () => HttpResponse.error()));
+      // Como en la app: tras el primer fallo el reintento queda en pausa hasta que vuelva la red.
+      const queryClient = createTestQueryClient();
+      queryClient.setDefaultOptions({
+        queries: { retry: 1, retryDelay: 0 },
+      });
       await enqueueFarmCreate(userId, 'f1', farm);
-      renderScreen();
+      renderScreen({ queryClient });
 
       expect(
         await screen.findByText(/Sin conexión: se muestran solo las fincas/),
